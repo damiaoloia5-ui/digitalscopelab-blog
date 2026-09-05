@@ -12,6 +12,16 @@
 | 核心用户 | ① 作者（唯一）② 游客（技术读者） |
 | 寿命预期 | ≥ 3–5 年，长期写作、长期积累、长期维护 |
 
+### 1.1 工程归属（Phase 0.1 / D11）
+
+产品层面，作者与读者两种体验**共同组成完整的 DigitalScope Blog Experience**；
+工程仓库层面，两者分离：
+
+| 体验 | 实现归属 |
+|---|---|
+| Reader Experience（看博客） | **digitalscope-blog（本仓库）**：Public Reading Experience |
+| Author Experience（写博客） | **DigitalScope Unified Administration Center → Blog Module**（未来独立项目，Deferred） |
+
 ---
 
 ## 2. 用户画像
@@ -43,6 +53,9 @@
 ## 3. 用户故事（按优先级）
 
 ### 3.1 P0 — 写博客（Author）
+
+> 工程归属：**Unified Admin → Blog Module（Deferred）**。以下用户故事仍是
+> 正式产品需求（设计输入=AUTHORING_EXPERIENCE.md），但不在本仓库实现。
 
 1. 作为作者，我打开后台就能看到「Continue Writing」，一键回到最近草稿
 2. 作为作者，我能在 3 秒内开始写一篇新文章（New Post 一键直达）
@@ -89,18 +102,16 @@
 | 阅读端 | 首页（内容发现） | P0 | Phase 1–2 |
 | 阅读端 | 文章列表/文章详情 | P0 | Phase 2–3 |
 | 阅读端 | TOC / 代码块 / 表格 / 图片 / Callout / Mermaid | P0 | Phase 2 |
-| 阅读端 | Series / Devlog / Note / Archive / Tag / About | P0 | Phase 3/5 |
-| 阅读端 | 搜索（⌘K Command Palette） | P0 | Phase 5 |
-| 写作端 | Writing Studio 首页 | P0 | Phase 4 |
-| 写作端 | 编辑器（三模式/自动保存/真实预览） | P0 | Phase 4 |
-| 写作端 | 图片管理 / Metadata Inspector / 发布流程 | P0 | Phase 4 |
-| 写作端 | Series 管理 / Devlog / 定时发布 | P0 | Phase 4–5 |
+| 阅读端 | Series / Devlog / Note / Archive / Tag / About | P0 | Phase 3–4 |
+| 阅读端 | 搜索（⌘K Command Palette） | P0 | Phase 4 |
 | 内容引擎 | Markdown 渲染管线（remark/rehype/Shiki） | P0 | Phase 2–3 |
-| 内容引擎 | 内容模型 + Prisma + MySQL | P0 | Phase 3 |
-| 平台 | SEO / RSS / Sitemap / 结构化数据 | P0 | Phase 6 |
-| 平台 | 认证 / 会话 / Studio 权限 | P0 | Phase 4 |
+| 内容引擎 | ContentRepository 抽象 + 数据接入（只读） | P0 | Phase 3 |
+| 平台 | SEO / RSS / Sitemap / 结构化数据 | P0 | Phase 5 |
+| 平台 | Admin 集成契约（revalidation/media/search） | P0 | Phase 6 |
 | 平台 | 部署 / 备份 / 恢复演练 | P0 | Phase 7 |
-| 平台 | Revision / Analytics / 链接检查 / Polish | P1 | Phase 8 |
+| 平台 | 链接检查 / Umami / Polish | P1 | Phase 8 |
+| ~~写作端~~ | ~~Writing Studio / 编辑器 / 上传 / 发布~~ | ~~Deferred~~ | **Unified Admin → Blog Module（External Future Track）** |
+| ~~平台~~ | ~~认证 / 会话 / 权限~~ | ~~Deferred~~ | **Unified Admin（全局统一认证）** |
 
 ---
 

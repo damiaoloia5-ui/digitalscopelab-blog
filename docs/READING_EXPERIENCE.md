@@ -101,7 +101,8 @@
 - Meta 行：作者 / publishedAt / editAt（有则显示「更新」）/ 阅读时长 / 分类
 - Tags 紧凑胶囊，链接到标签页
 - 封面：**默认不显示大图**（技术文章首屏信息优先；Featured 场景与 OG 用图），
-  作者可显式开启文内顶部封面（inspector 开关，Phase 4）
+  作者可显式开启文内顶部封面（开关在 Metadata Inspector，
+  Deferred：Unified Admin；公开端仅按数据字段渲染）
 
 ### 3.3 正文排版规范（中文技术长文调校）
 

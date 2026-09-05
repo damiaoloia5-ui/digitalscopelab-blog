@@ -17,11 +17,19 @@ Prisma + MySQL（Phase 3）· Markdown 渲染管线（remark/rehype/Shiki，Phas
 
 | 入口 | 文档 |
 |---|---|
-| 总纲与核心决策索引 | [docs/MASTER_PLAN.md](./docs/MASTER_PLAN.md) |
-| 双核心体验 | [docs/AUTHORING_EXPERIENCE.md](./docs/AUTHORING_EXPERIENCE.md) · [docs/READING_EXPERIENCE.md](./docs/READING_EXPERIENCE.md) |
+| 总纲与核心决策索引（D1–D11） | [docs/MASTER_PLAN.md](./docs/MASTER_PLAN.md) |
+| 双核心体验 | [docs/AUTHORING_EXPERIENCE.md](./docs/AUTHORING_EXPERIENCE.md)（Deferred） · [docs/READING_EXPERIENCE.md](./docs/READING_EXPERIENCE.md) |
+| 统一管理边界 | [docs/ADMIN_INTEGRATION.md](./docs/ADMIN_INTEGRATION.md) |
 | 设计系统与页面规范 | [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [docs/UI_SPECIFICATION.md](./docs/UI_SPECIFICATION.md) |
 | 架构与路线 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/ROADMAP.md](./docs/ROADMAP.md) |
 | 最终验收 | [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md) |
+
+## 架构边界（Phase 0.1 / D11）
+
+本仓库 = **Blog Public Application**（公开阅读端 + 阅读内核 + 公开 SEO/搜索）。
+**不包含任何管理后台**：Writing Studio、编辑器、登录、上传等全部归属未来的
+**DigitalScope Unified Administration Center → Blog Module**（单独立项）。
+公开端经 ContentRepository 读抽象与写入方解耦，未来接入统一后台时无需重写前台。
 
 ## 开发
 
@@ -37,11 +45,12 @@ npm run build                # 生产构建
 ## 当前状态
 
 **Phase 0 — Product Blueprint & Foundation** ✅
+**Phase 0.1 — Unified Administration Architecture Correction** ✅
 
-- 20 份规划文档完成（含 3 套设计方向对比与选型）
+- 21 份规划文档（含 ADMIN_INTEGRATION 统一管理边界规划）
 - Design Tokens（Light / Dark / System）与品牌母题「Scope 刻度」落地
 - 公开端骨架：首页 / 文章列表 / 文章详情 / About / 404
-- Writing Studio 骨架：/studio
 - 基础 SEO：metadata 模板 / robots / sitemap
+- `/studio` 骨架已按 D11 决策移除（Writing Studio 归属未来统一后台）
 
 下一阶段见 [docs/ROADMAP.md](./docs/ROADMAP.md) —— Phase 1：Design System & Public Shell。

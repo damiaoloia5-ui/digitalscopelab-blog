@@ -16,10 +16,15 @@
 
 ---
 
-## 2. 关键流程 A — 写作流程（Author Journey）
+## 2. Future — Author Journey（Deferred：Unified Admin Blog Module）
+
+> Phase 0.1 边界：写作流程仍是本产品最高核心设计成果，但其实现归属未来的
+> DigitalScope Unified Administration Center → Blog Module（URL 未定，
+> 详见 ADMIN_INTEGRATION.md）。digitalscope-blog 仓库不实现本节。
 
 ```
-登录 /studio
+进入 Unified Admin
+   → Blog → Writing Studio（具体路径未定）
    │
    ▼
 Writing Studio 首页
@@ -49,7 +54,7 @@ Published → 可查看真实页面 / 继续维护（Updated At 更新）
 
 ---
 
-## 3. 关键流程 B — 阅读流程（Reader Journey）
+## 3. Current Product Journey — Reader Journey（digitalscope-blog 实现）
 
 ### 3.1 发现路径
 
@@ -90,21 +95,28 @@ Command Palette（居中浮层）
 
 ---
 
-## 4. 关键流程 C — 管理流程（轻量）
+## 4. 管理流程（Deferred：Unified Admin Blog Module）
 
 - 分类/标签：在 Inspector 中即时创建与选择；管理页负责合并/重命名
 - 媒体：上传（拖拽/粘贴）→ 库（网格 + 搜索 + 引用计数）→ 插入文章
 - 归档/恢复：文章可 Archived，前台隐藏、后台保留可恢复
 
+> 以上属于作者侧管理体验，归未来统一后台，当前仓库不实现。
+
 ---
 
-## 5. 状态与反馈设计
+## 5. 状态与反馈设计（公开端适用部分）
+
+| 场景 | 反馈 |
+|---|---|
+| 搜索 | 首字延迟 < 100ms 显示 loading 骨架 |
+| 加载失败 | 明确错误态 + 重试按钮，不用空白 |
+| 空状态 | 列表无内容时 Empty State + 引导 |
+
+### Deferred（作者侧反馈，随 Unified Admin 实现）
 
 | 场景 | 反馈 |
 |---|---|
 | 保存 | 顶栏状态胶囊：`Saved` / `Saving…` / `Unsaved changes`（黄点） |
 | 发布 | 按钮即时变 Loading → 成功 Toast + 跳转预览 |
-| 搜索 | 首字延迟 < 100ms 显示 loading 骨架 |
-| 加载失败 | 明确错误态 + 重试按钮，不用空白 |
-| 空状态 | 首页无文章时展示「第一篇文章」引导（面向作者本人） |
 | 删除类操作 | 二次确认（Dialog 明确后果），危险操作红色 |

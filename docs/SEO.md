@@ -23,7 +23,8 @@
 - 文章页 `alternates.types` 声明 RSS
 - 分页 `?page=`：非首页页加 `rel="canonical"` 指向带页码 URL + `noindex` 策略——
   决策：**分页页 noindex,follow**（防薄内容），仅第一页收录
-- `robots`：Archived 文章 `noindex`；`/studio`、`/api` 全局 disallow
+- `robots`：Archived 文章 `noindex`；`/api` 全局 disallow
+  （本仓库不存在任何管理路由；未来 Admin 的 noindex 由 Admin 项目自行处理）
 
 ---
 

@@ -1,15 +1,21 @@
 # DigitalScope Blog 2.0 — ACCEPTANCE CRITERIA
 
-> 最终产品验收（Phase 9 签署）+ 各维度长期底线。分阶段验收见 ROADMAP.md。
+> Phase 0.1 修订：验收拆为两轨。
+> **Blog Public Acceptance**（当前项目正式验收）与
+> **Deferred Unified Admin Acceptance**（未来统一后台 Blog Module 验收，
+> 不阻塞本仓库上线）。
 
 ---
+
+# Part 1 — Blog Public Acceptance（当前项目正式验收）
 
 ## 1. Product（产品）
 
 - [ ] 首页 5 秒内传达「博客写什么」并有真实内容可点
 - [ ] 全部功能可追溯至「写/读」裁决（MASTER_PLAN §3）
-- [ ] 四种内容形态（Article/Note/Devlog/Series）全流程可用
+- [ ] 四种内容形态（Article/Note/Devlog/Series）公开侧全流程可浏览
 - [ ] 无过度设计：无评论/社交/多用户等超范围功能混入
+- [ ] **无任何管理后台功能混入本仓库**（D11）
 
 ## 2. UI（界面）
 
@@ -19,9 +25,9 @@
 - [ ] 404/空状态/加载态/错误态全覆盖
 - [ ] Visual 回归双主题基线通过
 
-## 3. Responsive（响应式）
+## 3. Responsive（响应式 · 仅公开页面）
 
-- [ ] 375/768/1280/1536 四档走查全关键页通过
+- [ ] 375/768/1280/1536 四档走查全部公开关键页通过
 - [ ] 任意页面无横向滚动（压力样文验证）
 - [ ] 触控目标 ≥44px；iOS 安全区适配
 - [ ] 真机 iOS Safari + Android Chrome 抽测通过
@@ -35,55 +41,71 @@
 - [ ] Dark 对比度：正文 ≥7:1、代码 ≥4.5:1，主题切换无闪变
 - [ ] 移动端 TOC 双入口可用
 
-## 5. Writing（写作）
-
-- [ ] 登录态打开 Studio 到敲字 ≤10s
-- [ ] 三模式切换瞬时且位置保持；预览与公开页同管线
-- [ ] 自动保存双层 + 状态指示 + 冲突恢复（E2E 覆盖）
-- [ ] 发布流程含 SEO 检查；定时发布误差 <1min
-- [ ] 图片粘贴/拖拽/库引用全通；压缩 ≤300KB；SVG 净化
-- [ ] Series 拖拽排序 + 进度；Devlog 模板与关联
-- [ ] 编辑器 10k 行无卡顿
-
-## 6. SEO
+## 5. SEO
 
 - [ ] 每页 title/description/canonical/OG 完整；文章 JSON-LD 三类零错误
 - [ ] sitemap 覆盖率 100%；RSS 全文正常
 - [ ] 分页 noindex；Archived noindex；Slug 变更 301
 - [ ] Lighthouse SEO = 100（首页/文章页）
 
-## 7. Accessibility
+## 6. Accessibility（仅公开端范围）
 
-- [ ] 零工具键盘全流程（导航/搜索/阅读/Studio 核心）
+- [ ] 零工具键盘完成 Reader Journey（导航/搜索/阅读/章节跳转）
 - [ ] axe 零 error；Lighthouse a11y ≥95
 - [ ] 读屏抽查（NVDA/VoiceOver）关键页面播报正确
 - [ ] reduced-motion / 200% 缩放通过
 
-## 8. Performance
+## 7. Performance（仅 Public App 预算）
 
 - [ ] CWV 75 分位：LCP<2.0s / INP<150ms / CLS<0.05（生产实测）
 - [ ] Lighthouse 移动端：首页≥90、文章页≥95
-- [ ] 首屏 JS 预算达标（阅读页 ≤90KB gzip）
-- [ ] 压力样文全指标通过
+- [ ] 首屏 JS 预算达标（阅读页 ≤90KB gzip / 首页 ≤100KB gzip）
 
-## 9. Security
+## 8. Security（公开端面）
 
-- [ ] XSS 用例集全中和；上传攻击全拒绝
-- [ ] 未认证访问全部拦截；CSRF 通过
-- [ ] securityheaders ≥ A；SSL A+
-- [ ] 秘密不入 git；日志脱敏
+- [ ] 渲染 XSS 用例集全中和（rehype-sanitize 白名单）
+- [ ] 无认证面暴露：仓库无登录/Session/写接口/上传
+- [ ] `/api/*` 限速生效；安全响应头达标（securityheaders ≥ A）
+- [ ] 秘密不入 git；日志脱敏；媒体直出安全（Nginx）
 
-## 10. Deployment & Ops
+## 9. Deployment & Ops
 
-- [ ] 全新机 30min 复现部署；零停机发布 + 回滚演练
-- [ ] 备份三元齐备 + 季度恢复演练通过
+- [ ] 全新机 30min 复现部署（Public Application）；零停机发布 + 回滚演练
+- [ ] 备份（DB/媒体/导出）齐备 + 恢复演练通过
 - [ ] 健康监控/告警生效；首月无 P0
+
+---
+
+# Part 2 — Deferred Unified Admin Acceptance（未来 Blog Module 验收）
+
+> 不阻塞 digitalscope-blog Public Release。完整设计输入：AUTHORING_EXPERIENCE.md。
+
+## Writing（写作 — Unified Admin Blog Module）
+
+- [ ] 进入 Admin → Blog → Writing Studio 到敲字 ≤10s（登录态下）
+- [ ] 三模式切换瞬时且位置保持；预览与公开页同渲染管线（复用 lib/content）
+- [ ] 自动保存双层 + 状态指示 + 冲突恢复（E2E 覆盖）
+- [ ] 发布流程含 SEO 检查；定时发布误差 <1min
+- [ ] 图片粘贴/拖拽/库引用全通；压缩 ≤300KB；SVG 净化
+- [ ] Series 拖拽排序 + 进度；Devlog 模板与关联
+- [ ] 编辑器 10k 行无卡顿；Revision 对比/回滚
+
+## Admin Security（未来统一认证）
+
+- [ ] 管理员认证（密码+Passkey）与会话轮换/防暴力破解
+- [ ] Admin 写接口 CSRF；上传安全用例集全拒绝
+- [ ] 未认证访问全部拦截
+
+## Admin Responsive / A11y / Performance
+
+- [ ] Studio 核心页面键盘全流程 + 读屏可用；200% 缩放可用
+- [ ] 编辑器 Bundle ≤350KB gzip 预算
 
 ---
 
 ## 签署
 
-| 维度 | 结论 | 日期 |
-|---|---|---|
-| Product / UI / Responsive / Reading / Writing | ☐ | |
-| SEO / A11y / Performance / Security / Deployment | ☐ | |
+| 维度 | 范围 | 结论 | 日期 |
+|---|---|---|---|
+| Product / UI / Responsive / Reading / SEO / A11y / Perf / Security / Deployment | Blog Public（Part 1） | ☐ | |
+| Writing / Admin Security / Admin A11y | Unified Admin（Part 2，Deferred） | ☐（Admin 立项时） | |

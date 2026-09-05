@@ -109,7 +109,10 @@ Home › Articles › 从零搭建个人服务器（01）：VPS 选购与初始�
 | `/about` | 关于（简洁） |
 | `/search` | 完整搜索页 |
 | `/rss.xml` `/sitemap.xml` `/robots.txt` | 订阅与爬虫 |
-| `/studio/**` | 写作后台（详见 ROUTES.md） |
+
+> 本仓库不含任何管理路由。Writing Studio 等管理页面的信息结构归属未来
+> Unified Administration Center（逻辑：Admin Center → Blog → Writing Studio，
+> URL 未定；见 ADMIN_INTEGRATION.md / AUTHORING_EXPERIENCE.md）。
 
 **Slug 规则**：小写、连字符分隔、ASCII（中文标题转拼音或英文短语，作者可改）；
 发布后 Slug 变更自动生成 301（旧 Slug 表）。

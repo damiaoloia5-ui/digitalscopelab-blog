@@ -103,7 +103,8 @@
 | USER_EXPERIENCE.md | 用户体验：三大关键流程、体验原则 |
 | INFORMATION_ARCHITECTURE.md | 信息架构：内容实体、关系、导航、URL 结构 |
 | CONTENT_MODEL.md | 内容模型：数据结构、Markdown/MDX 决策、存储决策 |
-| AUTHORING_EXPERIENCE.md | 写作体验：Writing Studio 完整设计（最高优先级之一） |
+| AUTHORING_EXPERIENCE.md | 写作体验：Writing Studio 完整设计（**Deferred：Unified Admin Blog Module**） |
+| ADMIN_INTEGRATION.md | 统一管理中心接口边界规划（所有权边界 / 集成方案候选） |
 | READING_EXPERIENCE.md | 阅读体验：游客端完整设计（最高优先级之一） |
 | DESIGN_SYSTEM.md | 设计系统：Tokens、字体、色彩、圆角、阴影、动效 |
 | UI_SPECIFICATION.md | 页面级 UI 规范：3 套设计方向对比 + 选型 + 线框图 |
@@ -163,6 +164,20 @@
 Auth、数据库 CRUD、评论、Analytics、搜索引擎、上传、Meilisearch、Redis、R2、
 完整编辑器、完整后台功能。这些按 ROADMAP 分阶段实现。
 
+### 6.3 Phase 0.1 修订 — Unified Administration Boundary（2026-09-05）
+
+Phase 0 完成后，DigitalScopeLab 做出全局架构决策（详见 ADMIN_INTEGRATION.md
+与下文 D11）：
+
+- **本仓库永久不建设独立管理后台**。所有 Admin UI / 登录 / 编辑器 / 上传 /
+  发布工作流统一归属未来的 **DigitalScope Unified Administration Center**
+  （单独立项，另行启动）
+- Phase 0 产生的 `/studio` 骨架已在 Phase 0.1 删除
+- AUTHORING_EXPERIENCE.md 全部设计成果保留，作为未来 Admin Blog Module 的
+  正式需求输入（STATUS: DEFERRED）
+- 公开端通过 **ContentRepository 读取抽象** 与数据写入方解耦，确保未来接入
+  统一后台时不需要重写前台
+
 ### 6.3 阶段门禁
 
 每个 Phase 必须满足 ROADMAP.md 中对应验收标准才能进入下一阶段；
@@ -201,3 +216,4 @@ Auth、数据库 CRUD、评论、Analytics、搜索引擎、上传、Meilisearch
 | D8 | 正文宽度 | 44rem（~704px），中文 ~40 字/行 | DESIGN_SYSTEM.md §4 |
 | D9 | 搜索 | SearchProvider 接口抽象，Phase 1–4 用 DB LIKE，Phase 8 换 Meilisearch | ARCHITECTURE.md §6 |
 | D10 | 主题 | next-themes，Light / Dark / System，class 策略，防 FOUC | DESIGN_SYSTEM.md §8 |
+| **D11** | **统一管理边界** | **本仓库不拥有 Studio/Admin。所有管理界面统一进入 DigitalScope Unified Administration Center（未来独立项目）。Blog 仓库聚焦 Public Reading Experience + Reading Engine；AUTHORING_EXPERIENCE 保留为其 Blog Module 设计输入；公开端经 ContentRepository 与写入方解耦。本决策覆盖 Phase 0 的「Public + Studio 单体」旧决策（原 ADR-1/ADR-4 已标记 SUPERSEDED）** | ADMIN_INTEGRATION.md |

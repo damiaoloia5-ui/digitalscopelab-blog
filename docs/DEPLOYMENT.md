@@ -7,12 +7,15 @@
 ```
 Ubuntu 22.04 LTS（单机）
 ├─ Nginx 1.18+          # TLS 终止 / HTTP2 / 静态资源 / 限流
-├─ Node.js ≥20 (PM2)    # Next.js standalone ×2 cluster
-├─ MySQL 8              # 本机 socket / 127.0.0.1，仅本机可连
-├─ /var/www/blog/media  # 媒体文件（Nginx 直出）
+├─ Node.js ≥20 (PM2)    # Next.js standalone ×2 cluster（仅 Public Application）
+├─ MySQL 8              # 本机 socket / 127.0.0.1，仅本机可连（公开端只读）
+├─ /var/www/blog/media  # 媒体文件（Nginx 直出，只读）
 └─ Certbot              # Let's Encrypt 证书自动续期
 域名：blog.<主域名>（A 记录 → 服务器 IP）
 ```
+
+> Phase 0.1：Blog 只部署 Public Application。管理后台（Unified Admin）为
+> 未来独立项目、独立部署；本部署方案不含任何 Admin 假设。
 
 ## 2. 构建与发布流程
 
@@ -29,7 +32,8 @@ Ubuntu 22.04 LTS（单机）
 回滚：ln -sfn releases/<旧ts> current && pm2 reload
 ```
 
-- 环境：`NODE_ENV=production`、`NEXT_PUBLIC_SITE_URL`、DB/Session 秘密
+- 环境变量：`NODE_ENV=production`、`NEXT_PUBLIC_SITE_URL`、
+  DB 只读凭据（Phase 3 起）。（无任何 Session/管理秘密 —— 本仓库无认证面）
 - 数据库迁移永远 `migrate deploy`（不 `db push`）
 - 发布后抽查：首页/文章/搜索/RSS + Lighthouse 抽测
 

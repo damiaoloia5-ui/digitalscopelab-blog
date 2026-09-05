@@ -27,16 +27,16 @@
 | 图片 | next/image：AVIF/WebP 自动、宽度档位 640/750/1080/1200/2000、`sizes` 按断点、lazy（首屏 eager） |
 | JS | RSC 优先：阅读页客户端 JS 预算 **≤ 90KB gzip**（Lightbox/复制/TOC 高亮/主题） |
 | 代码高亮 | Shiki SSR 纯 HTML 零运行时；主题变量 CSS 不双份 |
-| Mermaid | 动态 import（出现 mermaid 围栏才加载），SSR SVG 方案 P2 评估后定 |
+| Mermaid | 动态 import（出现 mermaid 围栏才加载），SSR SVG 方案 Phase 2 实测后定 |
 | KaTeX | CSS 按需（含公式才注入），字体子集 |
 | Bundle | 路由级 code splitting（Next 默认）+ `bundle-analyzer` 检查每页无越界依赖 |
 
 ## 4. 交互性能
 
 - TOC 滚动同步：IntersectionObserver + rAF；禁止 scroll handler 直接改样式
-- 长列表（归档/媒体库）：分页优先；客户端虚拟滚动仅媒体库（P4）
-- 编辑器：CodeMirror 虚拟滚动天然支持 10k+ 行；预览节流 300ms + 差量更新
-- 动画只用 transform/opacity；`content-visibility: auto` 应用于长文正文区（P2 验证）
+- 长列表（归档）：分页优先
+- 动画只用 transform/opacity；`content-visibility: auto` 应用于长文正文区（Phase 2 验证）
+- 编辑器性能（CodeMirror 10k+ 行 / 预览节流）：**Deferred — Unified Admin**，不在本仓库预算内
 
 ## 5. 预算与门禁（CI）
 
@@ -44,9 +44,9 @@
 |---|---|
 | 文章页首屏 JS | ≤ 90KB gzip |
 | 首页首屏 JS | ≤ 100KB gzip |
-| Studio 编辑器页 | ≤ 350KB gzip（CM6 + 预览，允许）
-| 单图片 | 压缩后 ≤ 300KB（上传管线强制） |
-| Lighthouse CI | Performance < 90 / a11y < 95 阻断 |
+| 单图片 | 渲染侧尺寸受控（上传压缩管线属 Deferred：Unified Admin） |
+| Lighthouse CI | Performance < 90 / a11y < 95 阻断（公开关键页） |
+| ~~编辑器页~~ | ~~≤ 350KB gzip~~ → **Deferred — Unified Admin Requirement** |
 
 ## 6. 验收
 

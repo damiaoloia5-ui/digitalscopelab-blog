@@ -234,9 +234,16 @@ TOC（sticky top=88px, max-h=calc(100vh-120px) overflow-auto）：
 
 ---
 
-## 7. Studio Dashboard（/studio）
+# Deferred UI — Unified Admin / Blog Module（不参与当前 Blog Public 实现）
 
-（完整线框见 AUTHORING_EXPERIENCE.md §2）
+> 以下 §7–§9 为写作端 UI 规范，**保留为未来统一后台的设计输入**，
+> 不进入 digitalscope-blog 的 Phase 1–9 实现范围（Phase 0.1 / D11）。
+> 完整交互设计见 AUTHORING_EXPERIENCE.md。
+
+## 7. Studio Dashboard — Writing Studio 首页（Deferred）
+
+（完整线框见 AUTHORING_EXPERIENCE.md §2；逻辑位置：Admin Center → Blog →
+Writing Studio，URL 未定）
 
 规格补充：容器 max-w-960 居中（写作工具不要超宽）；左导航条 72px 图标列
 （Posts/Series/Media/Taxonomy/Settings，tooltip 显示全名）；区块标题统一
@@ -245,7 +252,7 @@ Section Label 母题；Continue Writing 行 = 列表卡（surface + border，
 
 ---
 
-## 8. Post Editor（/studio/posts/[id]）
+## 8. Post Editor（Deferred — Unified Admin / Blog Module）
 
 （完整线框与交互见 AUTHORING_EXPERIENCE.md §3）
 
@@ -265,7 +272,7 @@ Publish Dialog：两步式（检查→设置），560px，见 AUTHORING §3.9
 
 ---
 
-## 9. Media Library（/studio/media）
+## 9. Media Library（Deferred — Unified Admin / Blog Module）
 
 ```
 ┌──────────────────────────────────────────────┐

@@ -1,5 +1,9 @@
 # DigitalScope Blog 2.0 — RESPONSIVE DESIGN
 
+> Phase 0.1 修订：**当前项目只验收公开页面响应式**。
+> Studio Editor / Media Library / Inspector 等适配规范保留为
+> **Future Unified Admin Requirement**（计入 Deferred，不计入当前验收）。
+
 ---
 
 ## 1. 原则
@@ -33,8 +37,8 @@
 | 文章 H1 | --text-2xl | --text-3xl | --text-3xl |
 | Series 导航 | 上下章纵向堆叠 | 同左 | 左右双卡 |
 | 搜索 Palette | 全宽 Sheet（底部升起） | 居中 560px | 居中 640px |
-| 编辑器 | 单栏 Focus 默认 + 底部模式切换 tab；Inspector 变底部 Sheet | Split 可用（5:5） | Split + 右 Inspector |
-| Media 库 | 2 列网格 | 3–4 列 | 5–6 列 |
+| 编辑器（Deferred） | 单栏 Focus 默认 + 底部模式切换 tab；Inspector 变底部 Sheet | Split 可用（5:5） | Split + 右 Inspector —— Unified Admin |
+| Media 库（Deferred） | 2 列网格 | 3–4 列 | 5–6 列 —— Unified Admin |
 | 归档 | 年月折叠默认展开当年 | 同左 | 同左 + 右侧年导航（P1） |
 
 ## 4. 移动端全局规范
@@ -48,7 +52,8 @@
 
 ## 5. 响应式验收
 
-1. 375px / 768px / 1280px / 1536px 四档人工走查全部关键页
+1. 375px / 768px / 1280px / 1536px 四档人工走查全部**公开**关键页
 2. 任意页面 body 无横向滚动（含 10k 字 + 30 代码块 + 宽表压力文章）
-3. 375px 下：代码可读可滑、表格完整、TOC 双入口可用、发布流程可完成（Studio 移动兜底）
+3. 375px 下：代码可读可滑、表格完整、TOC 双入口可用、搜索与阅读全流程可用
 4. 真机抽测：iOS Safari / Android Chrome（触摸滚动 60fps）
+5. （Deferred：编辑器 / 媒体库 / Inspector 移动端规格 → Unified Admin 验收）

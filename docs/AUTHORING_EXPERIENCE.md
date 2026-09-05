@@ -1,5 +1,22 @@
 # DigitalScope Blog 2.0 — AUTHORING EXPERIENCE（写作体验）
 
+```text
+STATUS: DEFERRED TO UNIFIED ADMIN
+
+本文档定义 DigitalScope Unified Administration Center 中
+Blog Module / Writing Studio 的产品需求。
+
+本文档不代表 digitalscope-blog 仓库需要实现 /studio。
+
+Writing Studio 将在统一后台项目正式启动后实现。
+```
+
+> 边界说明（Phase 0.1 / D11）：Write Better 仍是本产品的最高核心之一，
+> 只是它的**工程归属**在 Unified Admin → Blog → Writing Studio
+> （URL 由统一后台项目决定，本文中所有路径均为逻辑位置）。
+> digitalscope-blog 仓库负责 Read Better 与渲染管线（`lib/content`，
+> Writing Studio 的真实预览将复用它）。
+
 > 本文档回答一个问题：**一个真正适合长期技术写作的创作工作台应该是什么样？**
 > 它不是 CRUD 后台，而是介于 Notion（专注与顺手）、Ghost（写作导向）、
 > Linear（键盘效率）、GitHub（Markdown 深度）之间的 **Writing Studio**。
@@ -19,7 +36,7 @@
 
 ---
 
-## 2. Studio 首页（/studio）— Author Dashboard
+## 2. Writing Studio 首页 — Author Dashboard（逻辑位置：Admin Center → Blog → Writing Studio；URL 未定）
 
 **不是**传统 Dashboard（卡片+图表+菜单海）。**是**一个写作工作台首页。
 
@@ -60,7 +77,7 @@
 
 ---
 
-## 3. 编辑器（/studio/posts/[id]）— 整个后台最重要的页面
+## 3. 编辑器 — Writing Studio 中最重要的页面（逻辑位置：Writing Studio 内；URL 未定）
 
 ### 3.1 布局：Topbar + Editor + Inspector 三区
 
@@ -186,7 +203,7 @@ Table / Link / Image / Inline Code / Code Fence / Horizontal Rule / Footnote（g
 | 服务端层 | 变更停顿 3s 后 PATCH 草稿（增量字段）；失焦/切模式/关页前强制 flush（`navigator.sendBeacon`） |
 | 状态指示 | Topbar 胶囊：`Unsaved changes`（黄）→ `Saving…`（转圈）→ `Saved`（绿✓ + 相对时间） |
 | 冲突 | 携带 `updatedAt` 乐观锁；冲突时弹出双栏 diff 选择保留版本 |
-| 版本 | 每次进入「已发布文章编辑」自动创建 Revision 快照（Phase 8 提供历史对比/回滚 UI） |
+| 版本 | 每次进入「已发布文章编辑」自动创建 Revision 快照（Unified Admin 实现时提供历史对比/回滚 UI） |
 
 ### 3.9 发布流程（Draft → Preview → SEO Check → Publish）
 

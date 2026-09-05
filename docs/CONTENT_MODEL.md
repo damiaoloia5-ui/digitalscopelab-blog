@@ -5,7 +5,7 @@
 ## 1. 设计目标
 
 - 支撑四种内容形态（Article / Note / Devlog / Series）与 Project、Media
-- 服务三个消费者：阅读端渲染、写作端编辑、搜索引擎索引
+- 服务三个消费者：**公开阅读端渲染（本仓库）**、写作端编辑（Deferred：Unified Admin）、搜索引擎索引
 - 单一事实源（避免 Metadata 与正文分离导致的双写不一致）
 - 长期可迁移（任何时刻可完整导出为 Markdown + Front Matter）
 
@@ -215,3 +215,21 @@ DRAFT ──publish──► SCHEDULED ──到时──► PUBLISHED ──arc
 - **导出**：`content/posts/<slug>/index.md`（FM: title/slug/kind/status/tags/series/order/publishedAt/editAt）+ `manifest.json`
 - **导入**：接受同样的目录结构（旧博客迁移路径：Markdown / JSON / 旧 DB → 先转标准 FM 格式 → 导入）
 - 原则：**Markdown + Front Matter 是跨系统的内容交换格式**
+- 注意：导入/导出操作由未来 Unified Admin 执行（写侧能力）；本仓库仅消费导出格式的稳定性
+
+## 7. Data Ownership Pending（Phase 0.1 / D11）
+
+> 本文档当前定位是 **Blog Domain Data Model Blueprint（博客领域模型事实源）**，
+> 而不是「digitalscope-blog 必须自己拥有数据库迁移所有权」。
+
+以下所有权待 Unified Administration Center 立项后统一决定：
+
+| 所有权 | 待定内容 |
+|---|---|
+| Schema ownership | schema.prisma 由谁维护（Blog 仓库 / Admin / 独立 Content Service） |
+| Migration ownership | `prisma migrate` 的执行方与迁移目录归属 |
+| Write ownership | 内容写入方（Admin 直写库 / 写 API / Content Service，见 ADMIN_INTEGRATION §6.1） |
+| Read ownership | 公开端始终经 ContentRepository 读取（本仓库已承诺的边界） |
+
+在此之前：本仓库以 **Fixtures/Seed/只读 Adapter** 推进公开端开发，
+**不建立任何写入路径，也不为写入锁定架构**。

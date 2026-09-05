@@ -1,21 +1,30 @@
 # DigitalScope Blog 2.0 — ROADMAP
 
-> 原则：每阶段有明确验收；未达标不进下一阶段。
+> Phase 0.1 修订（D11）：本路线只覆盖 **Blog Public Application**。
+> Writing Studio 等全部管理能力已移出为 External Future Track。
+> 原则不变：每阶段有明确验收；未达标不进下一阶段；
 > 每个功能进入排期前回答：Write Better / Read Better？
 
 ---
 
-## Phase 0 — Product Blueprint & Foundation（本轮）
+## Phase 0 — Product Blueprint & Foundation ✅ Done
 
-**产出**：20 份规划文档 + 工程骨架（Next.js/TS/Tailwind/shadcn 基础配置、
-Design Tokens、Light/Dark/System 主题、字体、根布局、Header/Footer/
+**产出**：20 份规划文档 + 工程骨架（Next.js 16/TS/Tailwind v4/shadcn、
+Design Tokens、Light/Dark/System、字体、根布局、Header/Footer/
 Homepage/Article/Studio 骨架、robots/sitemap、基础 SEO）。
+lint / typecheck / build 全绿；git 两笔提交。
+
+## Phase 0.1 — Unified Administration Architecture Correction ← 当前阶段
+
+**产出**：ADMIN_INTEGRATION.md；全部文档架构边界修订（D11）；
+删除 /studio 骨架与相关代码；Public Foundation 保持完好；
+lint / typecheck / build 全绿。
 
 **验收**：
-- [ ] 20 份文档齐全且互相一致（Planning Review 通过）
-- [ ] `lint` / `tsc --noEmit` / `next build` 全绿
-- [ ] 骨架页面可本地运行，主题切换可用，Token 与 DESIGN_SYSTEM 一致
-- [ ] git 初始提交完成（未 push）
+- [ ] 仓库无 `/studio` 路由、无认证、无写接口
+- [ ] AUTHORING_EXPERIENCE 保留并标记 DEFERRED，归属 Unified Admin Blog Module
+- [ ] 文档一致性检查（§Architecture Consistency Review）10/10 通过
+- [ ] Public UI 零破坏（首页/文章/主题/SEO 均正常）
 
 ---
 
@@ -34,7 +43,7 @@ Header/Footer 完整实现（响应式+汉堡 Drawer）、主题系统完善（�
 
 ---
 
-## Phase 2 — Reading Experience（阅读内核）
+## Phase 2 — Reading Experience Core（阅读内核）
 
 **产出**：`lib/content` 渲染管线（remark/rehype/Shiki/Callout/Mermaid/表格/图片/
 锚点/脚注）+ ArticleBody 全套组件（TOC 桌面/移动、Reading Progress、代码块
@@ -48,59 +57,46 @@ Header/Footer 完整实现（响应式+汉堡 Drawer）、主题系统完善（�
 - [ ] Mermaid 双主题渲染
 - [ ] 10000 字样文滚动 60fps、CLS < 0.05
 - [ ] 键盘可完成章节跳转；axe 零 error
-- [ ] Print 样式基本可用（隐藏 TOC/Header）
+- [ ] Print 样式基本可用
 
 ---
 
-## Phase 3 — Content Engine（内容引擎）
+## Phase 3 — Public Content Engine / Data Boundary
 
-**产出**：Prisma schema + MySQL + 迁移 + seed；repo 层；公开端全部列表/详情页
-接真数据（ISR + revalidateTag）；分类/标签/归档/Series 页；分页；
+**产出**：**ContentRepository 接口** + Fixtures/Seed/DB 只读 Adapter；
+Prisma schema（作为 Blog 领域模型蓝本，迁移所有权 Pending）；
+公开端全部列表/详情页接真实数据（ISR）；分类/标签/归档/Series 页；分页；
 `DbLikeProvider` 搜索接口；阅读时长/TOC 派生集成；OldSlug 301。
+
+**边界约束**：若统一后台架构仍未确定，**不得为推进本阶段强行锁定数据库写入
+架构**——写入方是 Unified Admin（Pending）。允许以 Repository 抽象 +
+Fixtures/Seed 先行推进 Public App。
 
 **验收**：
 - [ ] seed 数据全页面正确（列表/详情/系列/归档/标签/分类）
-- [ ] 发布→页面 30s 内可见（revalidate 生效）
+- [ ] UI 层零 Prisma 直接依赖（只 import ContentRepository）
 - [ ] 分页与过滤 URL 可分享、canonical 正确
-- [ ] 集成测试（repo 层状态机/排序）通过
+- [ ] 集成测试（Repository 层查询）通过
 - [ ] 首页聚合区数据正确
 
 ---
 
-## Phase 4 — Writing Studio（写作工作台）
-
-**产出**：认证与会话（SECURITY §2/3/4）；Studio Shell + 首页（Continue Writing）；
-编辑器三模式（CM6 + 真实预览 `/api/preview`）；自动保存双层 + 状态指示 +
-冲突恢复；Metadata Inspector；图片上传管线（sharp/上传/Picker）；Publish
-Dialog（SEO 检查/定时）；文章管理列表；Series 管理（拖拽排序）；Devlog 模板。
-
-**验收**（AUTHORING §4）：
-- [ ] 打开 Studio 到敲字 ≤ 10s（登录态下）
-- [ ] 粘贴 5MB 截图 ≤ 3s 插入（≤300KB）
-- [ ] 崩溃恢复：杀浏览器进程重开，本地草稿恢复提示出现
-- [ ] 预览与公开页同渲染管线（DOM 一致性测试 E4）
-- [ ] 定时发布误差 < 1min；发布状态机集成测试通过
-- [ ] 未认证全部拦截；CSRF/XSS 用例通过
-- [ ] Series 拖拽后游客端顺序同步
-
----
-
-## Phase 5 — Discovery（搜索/发现）
+## Phase 4 — Content Discovery
 
 **产出**：Command Palette（⌘K，全站）+ `/search` 页；搜索升级 MySQL FULLTEXT；
 Devlog/Notes 列表与 Project 页补全；Related 文章推荐（分类+标签加权）；
 Prev/Next；RSS。
 
 **验收**：
-- [ ] ⌘K 从任意页打开，首字结果 < 100ms（本地缓存热）
+- [ ] ⌘K 从任意页打开，首字结果 < 100ms（缓存热）
 - [ ] 高亮命中、键盘全流程、Esc/焦点管理正确
 - [ ] Related 相关性人工评估合理（20 篇抽查）
 - [ ] RSS 全文在 3 个阅读器验证
-- [ ] E8/E10/E12 通过
+- [ ] Reader E2E 全流程通过（见 TESTING.md）
 
 ---
 
-## Phase 6 — SEO / Performance / A11y 加固
+## Phase 5 — SEO / Performance / Accessibility
 
 **产出**：全部 JSON-LD；OG Image 自动生成；sitemap/robots 完善；分页 noindex；
 Lighthouse CI + bundle 预算门禁；axe CI；CWV 真机监控；Print 样式完善。
@@ -109,38 +105,68 @@ Lighthouse CI + bundle 预算门禁；axe CI；CWV 真机监控；Print 样式�
 - [ ] Rich Results Test 零错误（BlogPosting/Breadcrumb）
 - [ ] Lighthouse：Perf≥90 / SEO=100 / A11y≥95（首页+文章页）
 - [ ] CWV 75 分位达标（PERFORMANCE §1）
-- [ ] securityheaders ≥ A（配合 Phase 7 头部）
 
 ---
 
-## Phase 7 — Deployment（上线）
+## Phase 6 — Production Integration Preparation
+
+**产出**：为未来 Unified Admin 接入准备契约（**不实现 Admin**）：
+Content contract（Markdown+FM）、Revalidation contract、Cache invalidation
+design、Media URL contract、Search indexing contract（ARCHITECTURE §7 /
+ADMIN_INTEGRATION §6.2）。
+
+**验收**：
+- [ ] 五项契约文档化并通过评审（含失效演练脚本设计）
+- [ ] Public App 在契约下可独立部署运行（不依赖任何 Admin 存在）
+
+---
+
+## Phase 7 — Deployment & Public Release Candidate
 
 **产出**：部署脚本（原子发布/回滚/健康检查）；Nginx/PM2/MySQL 生产配置；
-备份三件套（DB/媒体/Markdown 导出）+ 告警；证书；监控；恢复演练。
+备份（DB/媒体/Markdown 导出）+ 告警；证书；监控；恢复演练。
 
-**验收**（DEPLOYMENT §7）：
-- [ ] 全新机 30min 内可复现部署
-- [ ] 零停机发布；回滚演练成功
-- [ ] 恢复演练通过（30min 内还原）
-- [ ] SSL A+ / headers ≥ A / 健康监控生效
+**验收**：
+- [ ] 全新机 30min 内可复现部署；零停机发布 + 回滚演练
+- [ ] 恢复演练通过；SSL A+ / securityheaders ≥ A
+- [ ] **Public Release Candidate 可上线（不以 Writing Studio 为前置条件）**
 
 ---
 
-## Phase 8 — Polish & Long-term（打磨与长期）
+## Phase 8 — Polish
 
-**产出**：Revision 历史 UI；Broken Link 检查；Umami 统计；Passkey；R2 可选；
-Media 虚拟滚动；旧内容 Import（若迁移）；标签合并工具；v0 配置微调。
+**产出**：Broken Link 检查；Umami 统计；标签索引优化；微交互与排版细节打磨；
+（如迁移）旧内容 Import 只读工具。
 
 **验收**：
-- [ ] Revision 对比/回滚可用（E2E）
 - [ ] 链接检查报告零坏内链
-- [ ] （如迁移）旧文章 301 全覆盖 + 抽查 30 篇渲染正确
+- [ ] 视觉回归双主题基线全量通过
 
 ---
 
-## Phase 9 — Production Release（正式发布）
+## Phase 9 — Production Release
 
 **验收**：
-- [ ] ACCEPTANCE_CRITERIA.md 全维度签署通过
+- [ ] ACCEPTANCE_CRITERIA.md「Blog Public Acceptance」全维度签署通过
 - [ ] 首月运行：无 P0 故障、备份全成功、CWV 持续达标
-- [ ] 作者完成 3 篇真实文章发布体验走查（含 1 篇长文 1 个系列）
+
+---
+
+# External Future Track（不属于当前 Blog Roadmap）
+
+```text
+DigitalScope Unified Administration Center（未来独立项目，另行立项）
+└─ Blog Module
+   ├─ Writing Studio（AUTHORING_EXPERIENCE.md 全部设计）
+   ├─ Editor（CodeMirror 6 / Split·Focus·Preview）
+   ├─ Draft / Publish / Scheduled
+   ├─ Media（上传 / 媒体库）
+   ├─ Series Management
+   ├─ Taxonomy（Categories / Tags）
+   └─ Revision
+```
+
+- **Not part of current Blog Roadmap.**
+- 立项条件：图片生成网站等产品端达到合适阶段后单独立项
+- 集成方式候选与契约：ADMIN_INTEGRATION.md §6（当前禁止实现）
+- 公开端已通过 ContentRepository 保证：届时接入**不需要重写前台**
