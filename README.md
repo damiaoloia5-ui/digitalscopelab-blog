@@ -46,11 +46,14 @@ npm run build                # 生产构建
 
 **Phase 0 — Product Blueprint & Foundation** ✅
 **Phase 0.1 — Unified Administration Architecture Correction** ✅
+**Phase 1 — Design System & Public Shell** ✅
 
 - 21 份规划文档（含 ADMIN_INTEGRATION 统一管理边界规划）
-- Design Tokens（Light / Dark / System）与品牌母题「Scope 刻度」落地
-- 公开端骨架：首页 / 文章列表 / 文章详情 / About / 404
+- Design Tokens（Light / Dark / System，中文优先排版参数）与品牌母题「Scope 刻度」
+- 组件库：SectionLabel / Badge / Kbd / EmptyState / SearchTrigger / ArticleRow / CodeBlock / Callout / TOC
+- 公开端：首页（Featured lead 卡 + 高密度列表）/ 文章列表 / 文章详情 / About / 404（含搜索）/ /search（临时实现）
+- Header 完整响应式（Radix Sheet 移动抽屉）+ 主题三态切换
+- 双主题视觉走查通过（桌面 1440 + 移动 375，零横向溢出）
 - 基础 SEO：metadata 模板 / robots / sitemap
-- `/studio` 骨架已按 D11 决策移除（Writing Studio 归属未来统一后台）
 
-下一阶段见 [docs/ROADMAP.md](./docs/ROADMAP.md) —— Phase 1：Design System & Public Shell。
+下一阶段见 [docs/ROADMAP.md](./docs/ROADMAP.md) —— Phase 2：Reading Experience Core。

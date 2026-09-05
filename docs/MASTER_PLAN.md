@@ -217,3 +217,4 @@ Phase 0 完成后，DigitalScopeLab 做出全局架构决策（详见 ADMIN_INTE
 | D9 | 搜索 | SearchProvider 接口抽象，Phase 1–4 用 DB LIKE，Phase 8 换 Meilisearch | ARCHITECTURE.md §6 |
 | D10 | 主题 | next-themes，Light / Dark / System，class 策略，防 FOUC | DESIGN_SYSTEM.md §8 |
 | **D11** | **统一管理边界** | **本仓库不拥有 Studio/Admin。所有管理界面统一进入 DigitalScope Unified Administration Center（未来独立项目）。Blog 仓库聚焦 Public Reading Experience + Reading Engine；AUTHORING_EXPERIENCE 保留为其 Blog Module 设计输入；公开端经 ContentRepository 与写入方解耦。本决策覆盖 Phase 0 的「Public + Studio 单体」旧决策（原 ADR-1/ADR-4 已标记 SUPERSEDED）** | ADMIN_INTEGRATION.md |
+| **D12** | **中文优先受众** | **目标受众以中文技术读者为主**：中文排版参数为准（17px/1.85/44rem）、CJK 系统字体栈零下载、服务性文案中文（英文 Section Label 保留为设计母题）、搜索按中文分词（ngram→Meilisearch）、日期 YYYY.MM.DD、部署与第三方服务选型考虑国内访问 | PRODUCT.md §2.2 / DESIGN_SYSTEM §3 |

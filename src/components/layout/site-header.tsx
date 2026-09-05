@@ -1,10 +1,19 @@
 "use client";
 
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { SearchTrigger } from "@/components/common/search-trigger";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { mainNav, siteConfig } from "@/lib/config";
 import { cn } from "cn";
 
@@ -15,10 +24,9 @@ function isActive(pathname: string, href: string) {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
 
   return (
-    <header className="no-print sticky top-0 z-50 border-b bg-background/85 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="container-page flex h-14 items-center justify-between gap-4 md:h-16">
         <div className="flex min-w-0 items-center gap-8">
           <Link
@@ -53,28 +61,15 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            className={cn(
-              "hidden h-8 items-center gap-2 rounded-md border bg-surface px-3 text-sm text-muted-foreground",
-              "sm:flex sm:w-52 lg:w-64",
-              "transition-colors duration-(--duration-fast) hover:border-border-strong hover:text-foreground",
-              "focus-visible:outline-2 focus-visible:outline-ring"
-            )}
-          >
-            <Search className="size-3.5" />
-            <span className="flex-1 text-left">搜索文章…</span>
-            <kbd className="meta-mono rounded-xs border bg-muted px-1.5 py-0.5 !text-[0.65rem]">
-              ⌘K
-            </kbd>
-          </button>
-          <button
-            type="button"
-            aria-label="搜索"
+          <SearchTrigger className="hidden sm:flex" />
+
+          <Link
+            href="/search"
+            aria-label="搜索文章"
             className="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground sm:hidden"
           >
             <Search className="size-4" />
-          </button>
+          </Link>
 
           <ThemeToggle />
 
@@ -87,45 +82,63 @@ export function SiteHeader() {
             GitHub↗
           </a>
 
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "关闭菜单" : "打开菜单"}
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground md:hidden"
-          >
-            {open ? <X className="size-4" /> : <Menu className="size-4" />}
-          </button>
+          <Sheet>
+            <SheetTrigger
+              className="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground md:hidden"
+              aria-label="打开菜单"
+            >
+              <Menu className="size-4" />
+            </SheetTrigger>
+            <SheetContent side="right" className="w-80 gap-0 p-0">
+              <SheetHeader className="border-b">
+                <SheetTitle>
+                  DigitalScope{" "}
+                  <span className="font-mono text-sm font-normal text-muted-foreground">
+                    Blog
+                  </span>
+                </SheetTitle>
+                <SheetDescription className="sr-only">导航菜单</SheetDescription>
+              </SheetHeader>
+              <nav aria-label="移动端导航" className="flex flex-col p-2">
+                {mainNav.map((item) => (
+                  <SheetClose key={item.href} asChild>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                      className={cn(
+                        "rounded-md px-4 py-3 text-sm font-medium",
+                        isActive(pathname, item.href)
+                          ? "bg-accent-subtle text-foreground"
+                          : "text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground"
+                      )}
+                    >
+                      {item.title}
+                    </Link>
+                  </SheetClose>
+                ))}
+                <SheetClose asChild>
+                  <Link
+                    href="/about"
+                    className="rounded-md px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground"
+                  >
+                    About
+                  </Link>
+                </SheetClose>
+              </nav>
+              <div className="mt-auto border-t p-4">
+                <a
+                  href={siteConfig.author.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="meta-mono hover:text-foreground"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {open && (
-        <nav
-          id="mobile-nav"
-          aria-label="移动端导航"
-          className="border-t bg-background md:hidden"
-        >
-          <div className="container-page flex flex-col py-2">
-            {mainNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                className={cn(
-                  "-mx-4 rounded-md px-4 py-3 text-sm font-medium",
-                  isActive(pathname, item.href)
-                    ? "bg-accent-subtle text-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                {item.title}
-              </Link>
-            ))}
-          </div>
-        </nav>
-      )}
     </header>
   );
 }

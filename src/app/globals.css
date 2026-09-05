@@ -15,13 +15,14 @@
 
 :root {
   /* 核心色 · Light（暖纸感） */
+  color-scheme: light;
   --background: oklch(0.982 0.003 95);
   --surface: oklch(1 0 0);
   --surface-elevated: oklch(1 0 0);
   --foreground: oklch(0.215 0.008 95);
   --text-secondary: oklch(0.468 0.008 95);
   --muted: oklch(0.955 0.004 95);
-  --muted-foreground: oklch(0.556 0.01 95);
+  --muted-foreground: oklch(0.496 0.012 95);
   --border: oklch(0.906 0.005 95);
   --border-strong: oklch(0.84 0.006 95);
 
@@ -102,13 +103,14 @@
 
 .dark {
   /* 核心色 · Dark（专业编辑器深蓝灰，非纯黑非霓虹） */
+  color-scheme: dark;
   --background: oklch(0.168 0.008 255);
   --surface: oklch(0.205 0.009 255);
   --surface-elevated: oklch(0.23 0.01 255);
   --foreground: oklch(0.93 0.004 95);
   --text-secondary: oklch(0.74 0.01 95);
   --muted: oklch(0.235 0.009 255);
-  --muted-foreground: oklch(0.65 0.012 95);
+  --muted-foreground: oklch(0.68 0.012 95);
   --border: oklch(0.295 0.01 255);
   --border-strong: oklch(0.36 0.012 255);
 
@@ -218,6 +220,28 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-color: var(--border-strong);
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   body {

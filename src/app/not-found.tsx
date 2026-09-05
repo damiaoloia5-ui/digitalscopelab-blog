@@ -1,4 +1,6 @@
 import { Crosshair } from "@/components/common/crosshair";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import Link from "next/link";
 
 export default function NotFound() {
@@ -12,10 +14,24 @@ export default function NotFound() {
       <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-secondary">
         这个坐标上没有内容——它可能被移动，或者从未存在过。
       </p>
-      <div className="mt-8 flex gap-3">
+
+      <form action="/search" role="search" className="mt-8 flex w-full max-w-sm gap-2.5">
+        <Input
+          type="search"
+          name="q"
+          placeholder="搜索文章…"
+          aria-label="搜索文章"
+          className="h-10 flex-1"
+        />
+        <Button type="submit" size="lg" className="h-10 px-4">
+          搜索
+        </Button>
+      </form>
+
+      <div className="mt-6 flex gap-3">
         <Link
           href="/"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-accent-hover"
+          className="rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:border-border-strong hover:bg-accent-subtle"
         >
           回到首页
         </Link>

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Callout } from "@/components/article/callout";
 import { CodeBlock } from "@/components/article/code-block";
 import { TocCollapsible, TocList } from "@/components/article/toc";
+import { Badge } from "@/components/common/badge";
 import { siteConfig } from "@/lib/config";
 import {
   sampleArticleSections,
@@ -60,9 +61,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
     <div className="container-page grid gap-12 py-10 xl:grid-cols-[minmax(0,1fr)_var(--width-toc)] md:py-14">
       <article className="min-w-0 xl:col-start-1 xl:row-start-1 xl:justify-self-end xl:w-[var(--width-prose)]">
         <nav aria-label="面包屑" className="meta-mono">
-          <Link href="/" className="hover:text-foreground">Home</Link>
+          <Link href="/" className="hover:text-foreground">首页</Link>
           <span aria-hidden> › </span>
-          <Link href="/articles" className="hover:text-foreground">Articles</Link>
+          <Link href="/articles" className="hover:text-foreground">文章</Link>
           <span aria-hidden> › </span>
           <span className="!text-foreground/70">{post.category.name}</span>
         </nav>
@@ -88,14 +89,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           <span>{post.readingMinutes} min</span>
         </div>
 
-        <p className="meta-mono mt-3 flex flex-wrap gap-2">
+        <p className="mt-3 flex flex-wrap gap-2">
           {post.tags.map((tag) => (
-            <span
-              key={tag.slug}
-              className="rounded-full border px-2.5 py-1 !text-foreground/75"
-            >
-              {tag.name}
-            </span>
+            <Badge key={tag.slug}>{tag.name}</Badge>
           ))}
         </p>
 

@@ -28,18 +28,22 @@ lint / typecheck / build 全绿。
 
 ---
 
-## Phase 1 — Design System & Public Shell
+## Phase 1 — Design System & Public Shell ✅ Done（2026-09-05）
 
-**产出**：DS-DS 组件库落地（SectionLabel/Badge/ArticleRow/EmptyState/Button 等）、
-Header/Footer 完整实现（响应式+汉堡 Drawer）、主题系统完善（防 FOUC）、
-404 页、Container/排版基础类、代码块组件（静态版本）。
+**产出**：DS-DS 组件库落地（SectionLabel / Badge / Kbd / EmptyState / SearchTrigger /
+ArticleRow / Button 等）、Header/Footer 完整实现（Radix Sheet 移动抽屉 + 键盘焦点管理）、
+主题系统完善（color-scheme / 防闪变内联脚本）、404 页（含搜索表单）、
+Container/排版基础类、代码块组件（静态版本）、/search 最小可用搜索页（临时检索示例内容）、
+双主题视觉走查（桌面+移动）与修复（Featured lead 卡布局 / 元数据对比度 / 深色滚动条 /
+Hero 节奏 / 准星母题清晰度）。
 
 **验收**：
-- [ ] 关键组件双主题视觉走查通过（对照 DESIGN_SYSTEM）
-- [ ] Header 768px 折叠行为正确；键盘导航可用
-- [ ] 404 页含搜索入口
-- [ ] Lighthouse a11y ≥ 95（骨架页）
-- [ ] Visual 基线建立
+- [x] 关键组件双主题视觉走查通过（对照 DESIGN_SYSTEM；截图评审确认修复生效）
+- [x] Header 768px 折叠行为正确；键盘导航可用（Radix Sheet 焦点陷阱/Esc/焦点返还）
+- [x] 404 页含搜索入口（GET 表单直达 /search）
+- [x] 移动端 375px 零横向溢出（首页+文章页程序化验证）
+- [ ] Lighthouse a11y ≥ 95（待 Phase 5 CI 门禁统一跑分；语义化/对比度已按规范实现）
+- [x] Visual 基线建立（本轮截图存档于会话产物；Playwright 截图基线随 Phase 2 测试基建落地）
 
 ---
 

@@ -1,7 +1,9 @@
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ArticleRow } from "@/components/article/article-row";
+import { Badge } from "@/components/common/badge";
 import { Crosshair } from "@/components/common/crosshair";
+import { SearchTrigger } from "@/components/common/search-trigger";
 import { SectionLabel } from "@/components/common/section-label";
 import {
   sampleDevlogs,
@@ -27,20 +29,11 @@ export default function HomePage() {
         <h1 className="mt-4 text-4xl font-bold tracking-tight text-balance md:text-5xl">
           Engineering · Software · AI · Notes
         </h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-text-secondary">
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-text-secondary">
           记录开发、学习与构建产品的过程。
         </p>
-        <div className="mt-8 max-w-md">
-          <button
-            type="button"
-            className="flex h-12 w-full items-center gap-2.5 rounded-md border bg-surface px-4 text-sm text-muted-foreground transition-colors duration-(--duration-fast) hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <Search aria-hidden className="size-4 shrink-0" />
-            <span className="flex-1 text-left">搜索文章…</span>
-            <kbd className="meta-mono rounded-xs border bg-muted px-1.5 py-0.5 !text-[0.65rem]">
-              ⌘K
-            </kbd>
-          </button>
+        <div className="mt-9">
+          <SearchTrigger variant="hero" />
         </div>
       </section>
 
@@ -52,30 +45,54 @@ export default function HomePage() {
           </span>
           Featured
         </SectionLabel>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          {featured.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/articles/${post.slug}`}
-              className="group rounded-lg border bg-surface p-5 transition-colors duration-(--duration-fast) hover:border-border-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-            >
-              <p className="meta-mono flex items-center gap-2">
-                <span className="!text-foreground/70">{post.category.name}</span>
-                <span aria-hidden>·</span>
-                <span>{post.date}</span>
-              </p>
-              <h2 className="mt-2.5 text-xl font-semibold leading-snug tracking-tight group-hover:text-accent">
-                {post.title}
-              </h2>
-              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">
-                {post.description}
-              </p>
-              <p className="meta-mono mt-3.5 flex items-center justify-between">
-                <span>{post.readingMinutes} min</span>
-                <span>阅读 →</span>
-              </p>
-            </Link>
-          ))}
+        <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          {featured.map((post, i) =>
+            i === 0 ? (
+              <Link
+                key={post.slug}
+                href={`/articles/${post.slug}`}
+                className="group rounded-lg border bg-surface p-6 transition-colors duration-(--duration-fast) hover:border-border-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:col-span-2 md:p-7"
+              >
+                <p className="meta-mono flex flex-wrap items-center gap-2">
+                  <span className="!text-accent">Featured</span>
+                  <span aria-hidden>·</span>
+                  <span className="!text-foreground/75">{post.category.name}</span>
+                  <span aria-hidden>·</span>
+                  <span>{post.date}</span>
+                  <span aria-hidden>·</span>
+                  <span>{post.readingMinutes} min</span>
+                </p>
+                <h2 className="mt-3 text-2xl leading-snug font-bold tracking-tight text-balance group-hover:text-accent md:text-[1.7rem]">
+                  {post.title}
+                </h2>
+                <p className="mt-2.5 max-w-2xl line-clamp-2 text-[0.95rem] leading-relaxed text-text-secondary">
+                  {post.description}
+                </p>
+              </Link>
+            ) : (
+              <Link
+                key={post.slug}
+                href={`/articles/${post.slug}`}
+                className="group rounded-lg border bg-surface p-5 transition-colors duration-(--duration-fast) hover:border-border-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              >
+                <p className="meta-mono flex items-center gap-2">
+                  <span className="!text-foreground/75">{post.category.name}</span>
+                  <span aria-hidden>·</span>
+                  <span>{post.date}</span>
+                </p>
+                <h2 className="mt-2.5 text-xl font-semibold leading-snug tracking-tight group-hover:text-accent">
+                  {post.title}
+                </h2>
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">
+                  {post.description}
+                </p>
+                <p className="meta-mono mt-3.5 flex items-center justify-between">
+                  <span>{post.readingMinutes} min</span>
+                  <span>阅读 →</span>
+                </p>
+              </Link>
+            )
+          )}
         </div>
       </section>
 
@@ -111,7 +128,7 @@ export default function HomePage() {
           </span>
           Series
         </SectionLabel>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {sampleSeries.map((series) => {
             const percent = Math.round(
               (series.publishedCount / series.totalCount) * 100
@@ -183,21 +200,15 @@ export default function HomePage() {
         </SectionLabel>
         <div className="mt-6 flex flex-wrap gap-2.5">
           {sampleTopics.map((topic) => (
-            <span
-              key={topic.slug}
-              className="meta-mono inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 !text-foreground/80 transition-colors hover:border-border-strong hover:bg-accent-subtle"
-            >
+            <Badge key={topic.slug} className="px-3.5 py-1.5">
               {topic.name}
               <span className="!text-muted-foreground">{topic.count}</span>
-            </span>
+            </Badge>
           ))}
           {sampleTags.map((tag) => (
-            <span
-              key={tag.slug}
-              className="meta-mono inline-flex items-center rounded-full border px-3.5 py-1.5 transition-colors hover:border-border-strong hover:bg-accent-subtle"
-            >
+            <Badge key={tag.slug} className="px-3.5 py-1.5">
               {tag.name}
-            </span>
+            </Badge>
           ))}
         </div>
       </section>
