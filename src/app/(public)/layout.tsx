@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { CommandPalette } from "@/components/common/command-palette";
 
 export default function PublicLayout({
   children,
@@ -17,6 +18,7 @@ export default function PublicLayout({
         {children}
       </main>
       <SiteFooter />
+      <CommandPalette />
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { siteConfig } from "@/lib/config";
+import { jsonLdScript, personJsonLd, websiteJsonLd } from "@/lib/seo/json-ld";
 import "./globals.css";
 
 const inter = Inter({
@@ -58,6 +59,14 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdScript(websiteJsonLd())}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdScript(personJsonLd())}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

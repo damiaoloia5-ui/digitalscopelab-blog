@@ -1,22 +1,40 @@
+"use client";
+
 import { Search } from "lucide-react";
-import Link from "next/link";
+import { useCallback } from "react";
 import { Kbd } from "@/components/common/kbd";
+import { OPEN_PALETTE_EVENT } from "@/components/common/command-palette";
 import { cn } from "cn";
 
 interface SearchTriggerProps {
-  variant?: "header" | "hero";
+  variant?: "header" | "hero" | "icon";
   className?: string;
 }
 
-/**
- * 搜索入口（Header / Hero 共用）。当前跳转 /search 页；
- * Phase 4 替换为 ⌘K Command Palette 浮层（届时保留直达 /search 的降级路径）。
- */
+/** 搜索入口（Header / Hero / 移动图标）：打开 ⌘K Command Palette */
 export function SearchTrigger({ variant = "header", className }: SearchTriggerProps) {
+  const open = useCallback(() => {
+    window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+  }, []);
+
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={open}
+        aria-label="搜索文章"
+        className="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground"
+      >
+        <Search className="size-4" />
+      </button>
+    );
+  }
+
   return (
-    <Link
-      href="/search"
-      aria-label="搜索文章"
+    <button
+      type="button"
+      onClick={open}
+      aria-label="搜索文章（⌘K）"
       className={cn(
         "flex items-center gap-2.5 rounded-md border bg-surface text-muted-foreground",
         "transition-colors duration-(--duration-fast) hover:border-border-strong hover:text-foreground",
@@ -29,6 +47,6 @@ export function SearchTrigger({ variant = "header", className }: SearchTriggerPr
       <Search aria-hidden className="size-4 shrink-0" />
       <span className="flex-1 truncate text-left">搜索文章…</span>
       <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
-    </Link>
+    </button>
   );
 }

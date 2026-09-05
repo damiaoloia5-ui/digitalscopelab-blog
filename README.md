@@ -44,16 +44,23 @@ npm run build                # 生产构建
 
 ## 当前状态
 
-**Phase 0 — Product Blueprint & Foundation** ✅
-**Phase 0.1 — Unified Administration Architecture Correction** ✅
-**Phase 1 — Design System & Public Shell** ✅
+**Phase 0–6 ✅（公开阅读端全量实现）· Phase 7 部署准备就绪**
 
-- 21 份规划文档（含 ADMIN_INTEGRATION 统一管理边界规划）
-- Design Tokens（Light / Dark / System，中文优先排版参数）与品牌母题「Scope 刻度」
-- 组件库：SectionLabel / Badge / Kbd / EmptyState / SearchTrigger / ArticleRow / CodeBlock / Callout / TOC
-- 公开端：首页（Featured lead 卡 + 高密度列表）/ 文章列表 / 文章详情 / About / 404（含搜索）/ /search（临时实现）
-- Header 完整响应式（Radix Sheet 移动抽屉）+ 主题三态切换
-- 双主题视觉走查通过（桌面 1440 + 移动 375，零横向溢出）
-- 基础 SEO：metadata 模板 / robots / sitemap
+- **渲染管线**（`lib/content`）：Markdown → remark/rehype → Shiki 双主题代码块
+  （语言·文件名 / Wrap / Copy / 行号 / 行高亮）、Callout 五档、Mermaid 双主题、
+  KaTeX、表格容器、标题锚点、脚注、rehype-sanitize 白名单
+- **内容库**（`content/`）：Markdown + Front Matter（内容交换格式），
+  经 **ContentRepository** 读取（未来接统一后台换实现不换 UI，D11/ADR-7）
+- **全部页面**：首页 / 文章列表+详情 / 系列（在线书）/ Devlogs / Notes /
+  Projects / Tags / Categories / Archive / About / 404 / Search
+- **阅读体验**：TOC 双目录滚动同步、阅读进度、代码复制/Wrap、Lightbox、
+  阅读时长（中文标定）、Related、Prev/Next、系列导航
+- **发现**：⌘K Command Palette、/api/search、全文 RSS、全量 sitemap
+- **SEO**：JSON-LD 四类、OG Image 动态生成、noindex 策略
+- **质量**：Vitest 20 用例（管线+仓储）、lint/typecheck/build 全绿、
+  真实浏览器交互实测（Copy/Palette/Mermaid/TOC/主题联动）
+- **部署**：deploy.sh / backup.sh / PM2 / Nginx 样例 / Prisma 蓝本
 
-下一阶段见 [docs/ROADMAP.md](./docs/ROADMAP.md) —— Phase 2：Reading Experience Core。
+测试 `npm run test`；内容在 `content/` 目录直接用 Markdown 书写。
+
+下一阶段见 [docs/ROADMAP.md](./docs/ROADMAP.md)。

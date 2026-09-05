@@ -1,6 +1,6 @@
 import { ArticleRow } from "@/components/article/article-row";
 import { SectionLabel } from "@/components/common/section-label";
-import { samplePosts } from "@/lib/sample-content";
+import { getContentRepository } from "@/lib/content-repository";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -9,10 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/articles" },
 };
 
-export default function ArticlesPage() {
-  const posts = [...samplePosts].sort((a, b) => b.date.localeCompare(a.date));
-  const total = posts.length;
-
+export default async function ArticlesPage() {
+  const posts = await getContentRepository().getPostsByKind("article");
   const byMonth = new Map<string, typeof posts>();
   for (const post of posts) {
     const key = post.date.slice(0, 7);
@@ -25,7 +23,7 @@ export default function ArticlesPage() {
     <div className="container-page py-14 md:py-16">
       <SectionLabel>Articles</SectionLabel>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">全部文章</h1>
-      <p className="meta-mono mt-2">{total} posts</p>
+      <p className="meta-mono mt-2">{posts.length} posts</p>
 
       <div className="mt-10 max-w-3xl">
         {[...byMonth.entries()].map(([month, monthPosts]) => (

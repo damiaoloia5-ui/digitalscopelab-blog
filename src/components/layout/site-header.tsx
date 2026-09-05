@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -62,14 +62,9 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1.5">
           <SearchTrigger className="hidden sm:flex" />
-
-          <Link
-            href="/search"
-            aria-label="搜索文章"
-            className="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-subtle hover:text-foreground sm:hidden"
-          >
-            <Search className="size-4" />
-          </Link>
+          <span className="sm:hidden">
+            <SearchTrigger variant="icon" />
+          </span>
 
           <ThemeToggle />
 

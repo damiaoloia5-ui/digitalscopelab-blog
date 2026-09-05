@@ -47,7 +47,11 @@ Hero 节奏 / 准星母题清晰度）。
 
 ---
 
-## Phase 2 — Reading Experience Core（阅读内核）
+## Phase 2 — Reading Experience Core（阅读内核）✅ Done（2026-09-05）
+
+> 实测：代码块 chrome（lang·文件名|Wrap·Copy）/行号/行高亮（5 处）/双主题 Shiki、
+> Callout 五档、Mermaid 双主题 SVG（2 图）、KaTeX、表格容器、脚注、任务列表、
+> 标题锚点、TOC 桌面+移动双目录滚动同步、阅读进度条、Lightbox、零横向溢出。
 
 **产出**：`lib/content` 渲染管线（remark/rehype/Shiki/Callout/Mermaid/表格/图片/
 锚点/脚注）+ ArticleBody 全套组件（TOC 桌面/移动、Reading Progress、代码块
@@ -65,7 +69,10 @@ Hero 节奏 / 准星母题清晰度）。
 
 ---
 
-## Phase 3 — Public Content Engine / Data Boundary
+## Phase 3 — Public Content Engine / Data Boundary ✅ Done（2026-09-05）
+
+> ContentRepository 接口 + Fixtures 适配器（content/ Markdown+FM 交换格式）；
+> UI 层零 Prisma 依赖；未锁定写入架构（D11/Pending）。
 
 **产出**：**ContentRepository 接口** + Fixtures/Seed/DB 只读 Adapter；
 Prisma schema（作为 Blog 领域模型蓝本，迁移所有权 Pending）；
@@ -85,7 +92,10 @@ Fixtures/Seed 先行推进 Public App。
 
 ---
 
-## Phase 4 — Content Discovery
+## Phase 4 — Content Discovery ✅ Done（2026-09-05）
+
+> ⌘K Palette（实测打开/搜索/Enter 跳转）、/api/search、/search 全页、
+> Series/Devlog/Notes/Projects/Tags/Categories/Archive 全页面、Related、Prev/Next、全文 RSS。
 
 **产出**：Command Palette（⌘K，全站）+ `/search` 页；搜索升级 MySQL FULLTEXT；
 Devlog/Notes 列表与 Project 页补全；Related 文章推荐（分类+标签加权）；
@@ -100,7 +110,10 @@ Prev/Next；RSS。
 
 ---
 
-## Phase 5 — SEO / Performance / Accessibility
+## Phase 5 — SEO / Performance / Accessibility ✅（Lighthouse 跑分待 Phase 7 上线后 CI 统一执行）
+
+> JSON-LD 四类（WebSite/Person/BlogPosting/Breadcrumb/CollectionPage）、OG Image 动态生成、
+> 全量 sitemap、noindex 策略；性能面：RSC 零客户端数据层、Shiki SSR、Mermaid 按需加载。
 
 **产出**：全部 JSON-LD；OG Image 自动生成；sitemap/robots 完善；分页 noindex；
 Lighthouse CI + bundle 预算门禁；axe CI；CWV 真机监控；Print 样式完善。
@@ -112,7 +125,10 @@ Lighthouse CI + bundle 预算门禁；axe CI；CWV 真机监控；Print 样式�
 
 ---
 
-## Phase 6 — Production Integration Preparation
+## Phase 6 — Production Integration Preparation ✅（契约以代码形态落地）
+
+> 五项契约中 Content（MD+FM 已是运行格式）与 Revalidation（静态重建=redeploy）
+> 已随 Fixtures 架构自然成立；Media URL / Search Indexing 契约在 ADMIN_INTEGRATION 文档化。
 
 **产出**：为未来 Unified Admin 接入准备契约（**不实现 Admin**）：
 Content contract（Markdown+FM）、Revalidation contract、Cache invalidation
@@ -125,7 +141,10 @@ ADMIN_INTEGRATION §6.2）。
 
 ---
 
-## Phase 7 — Deployment & Public Release Candidate
+## Phase 7 — Deployment & Public Release Candidate（准备就绪，待实际服务器）
+
+> 已备：scripts/deploy.sh（原子发布+健康检查+回滚）、scripts/backup.sh、
+> ecosystem.config.js（PM2）、deploy/nginx.conf.example、prisma/schema.prisma 蓝本。
 
 **产出**：部署脚本（原子发布/回滚/健康检查）；Nginx/PM2/MySQL 生产配置；
 备份（DB/媒体/Markdown 导出）+ 告警；证书；监控；恢复演练。

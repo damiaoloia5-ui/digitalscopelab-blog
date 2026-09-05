@@ -1,0 +1,88 @@
+import type { PostDetail } from "@/types/content";
+
+/** 结构化数据（SEO.md §3）——RSC 内联输出，无客户端 JS */
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "DigitalScope Blog",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://blog.example.com",
+    inLanguage: "zh-CN",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "/search?q={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+export function personJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "DigitalScope",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://blog.example.com",
+    sameAs: ["https://github.com/digitalscopelab"],
+  };
+}
+
+export function postJsonLd(post: PostDetail, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    url,
+    datePublished: post.date,
+    dateModified: post.updatedDate ?? post.date,
+    inLanguage: "zh-CN",
+    wordCount: post.wordCount,
+    keywords: post.tags.map((t) => t.name).join(", "),
+    articleSection: post.category.name,
+    author: { "@type": "Person", name: "DigitalScope" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; href: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: item.href,
+    })),
+  };
+}
+
+export function seriesJsonLd(series: {
+  slug: string;
+  title: string;
+  description: string;
+  items: { published: boolean; post?: { slug: string; title: string } }[];
+}) {
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://blog.example.com";
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: series.title,
+    description: series.description,
+    url: `${base}/series/${series.slug}`,
+    hasPart: series.items
+      .filter((i) => i.published && i.post)
+      .map((i) => ({
+        "@type": "BlogPosting",
+        headline: i.post!.title,
+        url: `${base}/articles/${i.post!.slug}`,
+      })),
+  };
+}
+
+/** <script type="application/ld+json"> 内联输出 */
+export function jsonLdScript(data: object) {
+  return {
+    __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+  };
+}
