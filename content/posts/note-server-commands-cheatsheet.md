@@ -4,7 +4,7 @@ slug: note-server-commands-cheatsheet
 kind: note
 description: 部署与排障时最常用的命令，持续补充。
 date: 2026-09-04
-updated: 2026-09-05
+updatedDate: 2026-09-05
 category: Server
 tags: [linux, cheatsheet]
 pinned: true

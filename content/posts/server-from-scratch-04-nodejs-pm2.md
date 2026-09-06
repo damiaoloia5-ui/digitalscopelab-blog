@@ -4,7 +4,7 @@ slug: server-from-scratch-04-nodejs-pm2
 kind: article
 description: 完整记录 Node.js 生产环境部署与 PM2 守护配置：进程守护、集群模式、开机自启与日志管理。
 date: 2026-09-05
-updated: 2026-09-06
+updatedDate: 2026-09-06
 category: Server
 tags: [nodejs, pm2, deploy]
 featured: true

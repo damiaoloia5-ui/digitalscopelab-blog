@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createFixturesRepository } from "./fixtures";
+import { createFixturesRepository, resolveUpdatedDate } from "./fixtures";
 
 const repo = createFixturesRepository();
 
@@ -63,5 +63,27 @@ describe("ContentRepository（Fixtures 适配器）", () => {
     expect(archive.length).toBeGreaterThanOrEqual(1);
     expect(archive[0].year).toBe("2026");
     expect(archive[0].months.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("更新时间：规范字段 updatedDate，兼容旧字段 updated", () => {
+    expect(resolveUpdatedDate({ updatedDate: "2026-09-06" })).toBe("2026-09-06");
+    expect(resolveUpdatedDate({ updated: "2026-09-05" })).toBe("2026-09-05");
+    expect(resolveUpdatedDate({ updated: new Date("2026-09-05") })).toBe(
+      "2026-09-05"
+    );
+    expect(
+      resolveUpdatedDate({ updatedDate: "2026-09-06", updated: "2020-01-01" })
+    ).toBe("2026-09-06");
+    expect(resolveUpdatedDate({})).toBeUndefined();
+  });
+
+  it("两篇历史文章的更新时间不再丢失", async () => {
+    const posts = await repo.getAllPosts();
+    const note = posts.find((p) => p.slug === "note-server-commands-cheatsheet");
+    const article = posts.find(
+      (p) => p.slug === "server-from-scratch-04-nodejs-pm2"
+    );
+    expect(note!.updatedDate).toBe("2026-09-05");
+    expect(article!.updatedDate).toBe("2026-09-06");
   });
 });

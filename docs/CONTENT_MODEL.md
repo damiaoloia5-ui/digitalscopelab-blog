@@ -216,6 +216,9 @@ DRAFT ──publish──► SCHEDULED ──到时──► PUBLISHED ──arc
 - **导入**：接受同样的目录结构（旧博客迁移路径：Markdown / JSON / 旧 DB → 先转标准 FM 格式 → 导入）
 - 原则：**Markdown + Front Matter 是跨系统的内容交换格式**
 - 注意：导入/导出操作由未来 Unified Admin 执行（写侧能力）；本仓库仅消费导出格式的稳定性
+- **当前 `content/` 目录的 FM 字段规范**：更新时间的规范字段为 `updatedDate`；
+  历史内容曾使用 `updated`，读取侧（`fixtures.ts resolveUpdatedDate`）长期兼容该别名
+  （`updatedDate` 优先），新内容与导出一律使用 `updatedDate`，不再新增 `updated`
 
 ## 7. Data Ownership Pending（Phase 0.1 / D11）
 

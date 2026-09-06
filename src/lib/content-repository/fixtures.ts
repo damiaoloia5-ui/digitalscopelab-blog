@@ -53,6 +53,17 @@ function toDateStr(value: unknown): string {
   return String(value ?? "1970-01-01").slice(0, 10);
 }
 
+/**
+ * 更新时间解析：规范字段为 updatedDate；updated 是旧数据的兼容别名，
+ * 读取侧长期接受（CONTENT_MODEL §6），新内容一律使用 updatedDate。
+ */
+export function resolveUpdatedDate(
+  fm: Record<string, unknown>
+): string | undefined {
+  const raw = fm.updatedDate ?? fm.updated;
+  return raw ? toDateStr(raw) : undefined;
+}
+
 function slugify(input: string): string {
   return input
     .toLowerCase()
@@ -105,7 +116,7 @@ async function loadStore(): Promise<Store> {
         ? fm.kind
         : "article") as PostKind,
       date: toDateStr(fm.date),
-      updatedDate: fm.updatedDate ? toDateStr(fm.updatedDate) : undefined,
+      updatedDate: resolveUpdatedDate(fm),
       readingMinutes: rendered.readingMinutes,
       wordCount: rendered.wordCount,
       category: { name: categoryName, slug: slugify(categoryName) },
