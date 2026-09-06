@@ -27,7 +27,7 @@ Ubuntu 22.04 LTS（单机）
   1. rsync 产物 → /var/www/blog/releases/<ts>/
   2. ln -sfn releases/<ts> current（原子切换）
   3. prisma migrate deploy
-  4. pm2 reload blog（零停机：cluster 滚动重启）
+  4. pm2 reload dsl-blog（零停机：cluster 滚动重启；端口 3100）
   5. 健康检查 /api/health（失败自动回滚 symlink）
 回滚：ln -sfn releases/<旧ts> current && pm2 reload
 ```

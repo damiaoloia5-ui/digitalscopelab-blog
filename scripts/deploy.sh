@@ -33,7 +33,7 @@ ssh "${SERVER}" "
   cd ${REMOTE_DIR}/current
   pm2 reload ecosystem.config.js --env production || pm2 start ecosystem.config.js --env production
   sleep 3
-  curl -fsS http://127.0.0.1:3000/api/health >/dev/null && echo '✓ 健康检查通过' || { echo '✗ 健康检查失败，回滚'; ln -sfn \$(ls -d ${REMOTE_DIR}/releases/*/\standalone | tail -2 | head -1) ${REMOTE_DIR}/current; pm2 reload all; exit 1; }
+  curl -fsS http://127.0.0.1:3100/api/health >/dev/null && echo '✓ 健康检查通过' || { echo '✗ 健康检查失败，回滚'; ln -sfn \$(ls -d ${REMOTE_DIR}/releases/*/\standalone | tail -2 | head -1) ${REMOTE_DIR}/current; pm2 reload all; exit 1; }
 "
 
 echo "==> 完成：${RELEASE}"
