@@ -1,23 +1,22 @@
 import Link from "next/link";
 import type { PostSummary } from "@/types/content";
+import type { Locale } from "@/lib/i18n/dictionaries";
+import { localePath } from "@/lib/i18n/routing";
+import { postHref } from "@/types/content";
 import { cn } from "cn";
 
 interface ArticleRowProps {
   post: PostSummary;
+  /** 链接前缀（Phase 8B）：en-US 树内容为空，默认 zh-CN 保持既有行为 */
+  locale?: Locale;
   className?: string;
 }
 
 /** 高密度文章列表行：首页 Latest / 列表页 / 搜索结果共用（UI_SPECIFICATION §10） */
-export function ArticleRow({ post, className }: ArticleRowProps) {
+export function ArticleRow({ post, locale = "zh-CN", className }: ArticleRowProps) {
   return (
     <Link
-      href={
-        post.kind === "devlog"
-          ? `/devlogs/${post.slug}`
-          : post.kind === "note"
-            ? `/notes/${post.slug}`
-            : `/articles/${post.slug}`
-      }
+      href={localePath(locale, postHref(post))}
       className={cn(
         "-mx-4 block rounded-md px-4 py-5",
         "transition-colors duration-(--duration-fast) hover:bg-accent-subtle",

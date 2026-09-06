@@ -8,7 +8,14 @@ import { TocSync } from "./toc-sync";
  */
 import "katex/dist/katex.min.css";
 
-export function ArticleBody({ post }: { post: PostDetail }) {
+interface ArticleBodyProps {
+  post: PostDetail;
+  /** 复制按钮文案（词典化透传给客户端增强组件） */
+  copySuccess: string;
+  copyFailed: string;
+}
+
+export function ArticleBody({ post, copySuccess, copyFailed }: ArticleBodyProps) {
   return (
     <>
       {/* 渲染管线末端有 rehype-sanitize 白名单（SECURITY §2） */}
@@ -17,7 +24,11 @@ export function ArticleBody({ post }: { post: PostDetail }) {
         dangerouslySetInnerHTML={{ __html: post.contentHtml }}
       />
       <TocSync items={post.toc} />
-      <ArticleEnhancements hasMermaid={post.hasMermaid} />
+      <ArticleEnhancements
+        hasMermaid={post.hasMermaid}
+        copySuccess={copySuccess}
+        copyFailed={copyFailed}
+      />
     </>
   );
 }

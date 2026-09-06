@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { zhCN } from "@/lib/i18n/dictionaries";
+
 export const alt = "DigitalScope Blog";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -46,7 +48,7 @@ export default function OpenGraphImage() {
             AI · Notes
           </div>
           <div style={{ fontSize: 28, color: "#9aa0ab", marginTop: 8 }}>
-            blog.digitalscopelab — 记录开发、学习与构建
+            {zhCN.site.ogTagline}
           </div>
         </div>
 

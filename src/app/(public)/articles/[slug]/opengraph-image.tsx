@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { zhCN } from "@/lib/i18n/dictionaries";
 import { getContentRepository } from "@/lib/content-repository";
 
-export const alt = "文章分享卡";
+export const alt = zhCN.ogAlt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -9,7 +10,8 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-/** 文章分享卡：分类/日期/时长（拉丁与数字，satori 默认字体无 CJK） */
+/** 文章分享卡：分类/日期/时长（拉丁与数字，satori 默认字体无 CJK）。
+ *  仅 zh 树文章使用（en 树无文章详情页，Phase 8B）。 */
 export default async function OpenGraphImage({ params }: Props) {
   const { slug } = await params;
   const post = await getContentRepository().getPostBySlug(slug);

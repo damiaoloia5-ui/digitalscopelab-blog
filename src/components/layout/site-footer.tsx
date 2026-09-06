@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { mainNav, siteConfig } from "@/lib/config";
+import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
+import { localePath } from "@/lib/i18n/routing";
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  locale: Locale;
+}
+
+/** 站点页脚（Phase 8B：按 locale 解析词典，链接按 locale 树生成前缀） */
+export function SiteFooter({ locale }: SiteFooterProps) {
+  const dict = getDictionary(locale);
+  const aboutHref = localePath(locale, "/about");
+
   return (
     <footer className="no-print border-t">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-[2fr_1fr_1fr]">
@@ -13,36 +23,36 @@ export function SiteFooter() {
             </span>
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            {siteConfig.description}
+            {dict.site.description}
           </p>
         </div>
 
-        <nav aria-label="页脚导航">
-          <p className="meta-mono uppercase">Sections</p>
+        <nav aria-label={dict.footer.sectionsNavAria}>
+          <p className="meta-mono uppercase">{dict.footer.sections}</p>
           <ul className="mt-4 space-y-2.5">
             {mainNav.map((item) => (
               <li key={item.href}>
                 <Link
-                  href={item.href}
+                  href={localePath(locale, item.href)}
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  {item.title}
+                  {dict.nav[item.key]}
                 </Link>
               </li>
             ))}
             <li>
               <Link
-                href="/about"
+                href={aboutHref}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                About
+                {dict.nav.about}
               </Link>
             </li>
           </ul>
         </nav>
 
-        <nav aria-label="外部链接">
-          <p className="meta-mono uppercase">Elsewhere</p>
+        <nav aria-label={dict.footer.externalNavAria}>
+          <p className="meta-mono uppercase">{dict.footer.elsewhere}</p>
           <ul className="mt-4 space-y-2.5">
             <li>
               <a
@@ -51,7 +61,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                GitHub ↗
+                {dict.footer.github}
               </a>
             </li>
             <li>
@@ -59,7 +69,7 @@ export function SiteFooter() {
                 href={`mailto:${siteConfig.author.email}`}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                Email
+                {dict.footer.email}
               </a>
             </li>
           </ul>
@@ -68,8 +78,8 @@ export function SiteFooter() {
 
       <div className="border-t">
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5">
-          <p className="meta-mono">© 2026 DigitalScope Blog</p>
-          <p className="meta-mono">Powered by Next.js</p>
+          <p className="meta-mono">{dict.footer.copyright}</p>
+          <p className="meta-mono">{dict.footer.poweredBy}</p>
         </div>
       </div>
     </footer>

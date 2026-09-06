@@ -13,15 +13,19 @@ const THEME_ICON = {
   system: Monitor,
 } as const;
 
-const THEME_LABEL = {
-  light: "切换到深色模式",
-  dark: "切换到跟随系统",
-  system: "切换到浅色模式",
-} as const;
-
 const emptySubscribe = () => () => {};
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  /** 词典化 aria 标签（Phase 8B） */
+  labels: {
+    toDark: string;
+    toSystem: string;
+    toLight: string;
+    fallback: string;
+  };
+}
+
+export function ThemeToggle({ labels }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   // 服务端快照 false / 客户端快照 true，规避 hydration 不匹配且无 effect
   const mounted = useSyncExternalStore(
@@ -41,12 +45,18 @@ export function ThemeToggle() {
 
   const current = (theme ?? "system") as keyof typeof NEXT_THEME;
   const Icon = THEME_ICON[current] ?? Monitor;
+  const ariaLabel =
+    current === "light"
+      ? labels.toDark
+      : current === "dark"
+        ? labels.toSystem
+        : labels.toLight;
 
   return (
     <button
       type="button"
       onClick={() => setTheme(NEXT_THEME[current] ?? "light")}
-      aria-label={THEME_LABEL[current] ?? "切换主题"}
+      aria-label={ariaLabel || labels.fallback}
       className={cn(
         "inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground",
         "transition-colors duration-(--duration-fast) hover:bg-accent-subtle hover:text-foreground",

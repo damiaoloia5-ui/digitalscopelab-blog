@@ -8,7 +8,18 @@ import { useEffect } from "react";
  * - 图片 Lightbox（Esc/点击关闭，←→ 切换）
  * - Mermaid 按主题渲染（动态加载，仅存在图块时）
  */
-export function ArticleEnhancements({ hasMermaid }: { hasMermaid: boolean }) {
+interface ArticleEnhancementsProps {
+  hasMermaid: boolean;
+  /** 复制按钮文案（词典化，Phase 8B） */
+  copySuccess: string;
+  copyFailed: string;
+}
+
+export function ArticleEnhancements({
+  hasMermaid,
+  copySuccess,
+  copyFailed,
+}: ArticleEnhancementsProps) {
   // 代码块：复制 + 换行
   useEffect(() => {
     const roots = document.querySelectorAll<HTMLElement>(".prose-article");
@@ -24,13 +35,13 @@ export function ArticleEnhancements({ hasMermaid }: { hasMermaid: boolean }) {
       try {
         await navigator.clipboard.writeText(code.textContent ?? "");
         const original = btn.textContent;
-        btn.textContent = "已复制 ✓";
+        btn.textContent = copySuccess;
         btn.setAttribute("aria-live", "polite");
         setTimeout(() => {
           btn.textContent = original;
         }, 1500);
       } catch {
-        btn.textContent = "复制失败";
+        btn.textContent = copyFailed;
       }
     };
 
@@ -68,7 +79,7 @@ export function ArticleEnhancements({ hasMermaid }: { hasMermaid: boolean }) {
       root.removeEventListener("click", onCopy);
       root.removeEventListener("click", onWrap);
     };
-  }, []);
+  }, [copySuccess, copyFailed]);
 
   // Lightbox
   useEffect(() => {

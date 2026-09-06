@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { renderMarkdown } from "@/lib/content/markdown";
+import type { Locale } from "@/lib/i18n/dictionaries";
 import type { PostKind, PostSummary, ProjectSummary } from "@/types/content";
 
 import { ContentStore, createStoreRepository } from "./store";
@@ -11,6 +12,11 @@ import type { ContentRepository } from "./types";
  * Fixtures 适配器：从 content/ 目录读取 Markdown + Front Matter（内容交换格式，
  * CONTENT_MODEL §6）。作为开发 fallback 与 Git 内容备份长期保留（ADR-022）；
  * 派生逻辑与 DB 适配器共用 store.ts。
+ *
+ * Locale（Phase 8B）：content/ 的 Markdown 目前**全部为中文**（无 locale
+ * front matter），因此 en-US 返回空库——系列/项目/标签/分类/归档随之为空。
+ * 绝不把中文内容机器假翻译成英文；未来引入英文 Markdown 后，
+ * 可按 front matter locale 或子目录在此分流。
  */
 
 /** gray-matter 会把 YAML 日期解析为 Date 对象，统一归一化为 YYYY-MM-DD */
@@ -40,7 +46,7 @@ function slugify(input: string): string {
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
-let storePromise: Promise<ContentStore> | null = null;
+const storePromises = new Map<Locale, Promise<ContentStore>>();
 
 async function loadStore(): Promise<ContentStore> {
   const store = new ContentStore();
@@ -118,11 +124,19 @@ async function loadStore(): Promise<ContentStore> {
   return store;
 }
 
-function getStore(): Promise<ContentStore> {
-  storePromise ??= loadStore();
+function getStore(locale: Locale): Promise<ContentStore> {
+  let storePromise = storePromises.get(locale);
+  if (storePromise === undefined) {
+    // en-US：content/ 无英文内容，返回空库（空态由 UI 层词典化呈现）
+    storePromise =
+      locale === "zh-CN" ? loadStore() : Promise.resolve(new ContentStore());
+    storePromises.set(locale, storePromise);
+  }
   return storePromise;
 }
 
-export function createFixturesRepository(): ContentRepository {
-  return createStoreRepository(getStore);
+export function createFixturesRepository(
+  locale: Locale = "zh-CN",
+): ContentRepository {
+  return createStoreRepository(() => getStore(locale));
 }

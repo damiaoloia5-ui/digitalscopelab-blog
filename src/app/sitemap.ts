@@ -27,8 +27,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteConfig.url}/about`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
+  // en-US 树静态界面路由（Phase 8B）：仅列表页与 about/search/archive。
+  // 不含 [slug]——en 内容为空、dynamicParams=false，详情页一律 404，
+  // 待真实英文内容出现后由下方内容查询自动带出（zh 树同源逻辑）。
+  const enStaticPages: MetadataRoute.Sitemap = [
+    { url: `${siteConfig.url}/en`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteConfig.url}/en/articles`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${siteConfig.url}/en/series`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${siteConfig.url}/en/devlogs`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${siteConfig.url}/en/notes`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${siteConfig.url}/en/projects`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${siteConfig.url}/en/archive`, changeFrequency: "weekly", priority: 0.4 },
+    { url: `${siteConfig.url}/en/tags`, changeFrequency: "weekly", priority: 0.3 },
+    { url: `${siteConfig.url}/en/categories`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${siteConfig.url}/en/about`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteConfig.url}/en/search`, changeFrequency: "yearly", priority: 0.2 },
+  ];
+
   return [
     ...staticPages,
+    ...enStaticPages,
     ...posts.map((post) => ({
       url: `${siteConfig.url}/articles/${post.slug}`.replace(
         /\/articles\//,

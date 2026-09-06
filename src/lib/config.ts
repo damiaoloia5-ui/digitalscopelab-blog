@@ -12,10 +12,13 @@ export const siteConfig = {
   },
 } as const;
 
+/** 主导航：key 用于查词典（Phase 8B），title 为词典对齐前的展示兜底 */
 export const mainNav = [
-  { title: "Articles", href: "/articles" },
-  { title: "Series", href: "/series" },
-  { title: "Devlogs", href: "/devlogs" },
-  { title: "Notes", href: "/notes" },
-  { title: "Archive", href: "/archive" },
+  { key: "articles", title: "Articles", href: "/articles" },
+  { key: "series", title: "Series", href: "/series" },
+  { key: "devlogs", title: "Devlogs", href: "/devlogs" },
+  { key: "notes", title: "Notes", href: "/notes" },
+  { key: "archive", title: "Archive", href: "/archive" },
 ] as const;
+
+export type MainNavKey = (typeof mainNav)[number]["key"];

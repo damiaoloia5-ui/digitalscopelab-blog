@@ -33,6 +33,21 @@
 | 404 | 定制 404 | Static | 搜索 + 热门文章 |
 | `/[oldSlug]` 重定向 | 旧 Slug 301 | — | OldSlug 表（CONTENT_MODEL） |
 
+### 1.1 en-US 树（Phase 8B / Ecosystem v1）
+
+上述公开页面在 `/en/...` 下镜像（`src/app/en/`），与 zh 树共用
+`src/features/pages/` 共享实现与 `src/lib/i18n/dictionaries.ts` 词典：
+
+- `/en` `/en/articles` `/en/series` `/en/devlogs` `/en/notes` `/en/projects`
+  `/en/categories` `/en/tags` `/en/archive` `/en/about` `/en/search`
+  —— 界面全英文（词典化），列表为空时显示词典化空态 + 中文树回链；
+- `/en/**/[slug]` —— `generateStaticParams` 来自 en locale 内容
+  （当前为空 → 不生成页面；`dynamicParams=false` → 访问即 404）；
+- 不镜像：`/api/*`、`/rss.xml`（仅输出中文内容）、`/sitemap.xml`
+  （含 /en 静态界面路由，不含无内容的 [slug]）。
+- 内容级 locale 独立：绝不机器假翻译；en 内容进入仓库
+  （db 源 `post.locale=en-US` 或未来英文 Markdown）后自动生效。
+
 ## 2. API 路由
 
 | 路由 | 方法 | 鉴权 | 用途 |

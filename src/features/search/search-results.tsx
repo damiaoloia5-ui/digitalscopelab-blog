@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { SectionLabel } from "@/components/common/section-label";
 import { EmptyState } from "@/components/common/empty-state";
 import { Input } from "@/components/ui/input";
+import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
+import { localePath } from "@/lib/i18n/routing";
 import type { SearchHit } from "@/types/content";
 
 const KIND_LABEL: Record<SearchHit["kind"], string> = {
@@ -15,7 +17,18 @@ const KIND_LABEL: Record<SearchHit["kind"], string> = {
   series: "Series",
 };
 
-function SearchResults() {
+interface SearchResultsProps {
+  locale: Locale;
+}
+
+/**
+ * 搜索结果（客户端调 /api/search）。
+ * /api/search 搜索的是**内容**（当前全部为中文），命中项链接指向中文树；
+ * 界面文案与「浏览全部」入口按 locale 词典化（Phase 8B，不做假翻译；
+ * 词典含模板函数，不可跨 Server→Client 传参，故组件内按 locale 解析）。
+ */
+function SearchResults({ locale }: SearchResultsProps) {
+  const dict = getDictionary(locale);
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
@@ -55,14 +68,14 @@ function SearchResults() {
 
   return (
     <div className="mt-10 max-w-3xl">
-      <form action="/search" role="search" className="flex gap-2.5">
+      <form action={localePath(locale, "/search")} role="search" className="flex gap-2.5">
         <Input
           type="search"
           name="q"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="输入关键词，如 nginx、系列、部署…"
-          aria-label="搜索文章"
+          placeholder={dict.searchUi.pagePlaceholder}
+          aria-label={dict.searchUi.pageInputAria}
           autoFocus
           className="h-11 flex-1 text-base"
         />
@@ -70,8 +83,8 @@ function SearchResults() {
 
       {query.trim() === "" ? (
         <EmptyState
-          title="输入关键词开始搜索"
-          description="支持标题、摘要、正文、分类与标签匹配。也可以按 ⌘K 唤起快捷搜索。"
+          title={dict.searchUi.initialTitle}
+          description={dict.searchUi.initialDescription}
         />
       ) : loading ? (
         <div className="mt-8 space-y-4" aria-busy>
@@ -85,21 +98,21 @@ function SearchResults() {
         </div>
       ) : results.length === 0 ? (
         <EmptyState
-          title={`没有找到「${query}」`}
-          description="换个关键词试试，或浏览全部文章。"
+          title={dict.searchUi.noResults(query)}
+          description={dict.searchUi.noResultsDescription}
           action={
             <Link
-              href="/articles"
+              href={localePath(locale, "/articles")}
               className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-accent-hover"
             >
-              浏览全部文章
+              {dict.searchUi.browseAll}
             </Link>
           }
         />
       ) : (
         <>
           <p className="meta-mono mt-8">
-            {results.length} 条结果 · “{query}”
+            {dict.searchUi.resultsCount(results.length, query)}
           </p>
           {grouped.map((group) => (
             <section key={group.kind} className="mt-8">

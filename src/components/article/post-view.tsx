@@ -6,6 +6,8 @@ import { TocCollapsible, TocList } from "@/components/article/toc";
 import { Badge } from "@/components/common/badge";
 import { SectionLabel } from "@/components/common/section-label";
 import { siteConfig } from "@/lib/config";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { localePath } from "@/lib/i18n/routing";
 import {
   breadcrumbJsonLd,
   jsonLdScript,
@@ -15,27 +17,37 @@ import { postHref, type PostDetail } from "@/types/content";
 
 interface PostViewProps {
   post: PostDetail;
+  locale: Locale;
+  dict: Dictionary;
   section: { label: string; href: string };
   /** 面包屑第三节（如系列名 / 项目名） */
   crumbMiddle?: { name: string; href: string };
 }
 
-export function PostView({ post, section, crumbMiddle }: PostViewProps) {
-  const canonical = `${siteConfig.url}${postHref(post)}`;
+export function PostView({ post, locale, dict, section, crumbMiddle }: PostViewProps) {
+  const canonical = `${siteConfig.url}${localePath(locale, postHref(post))}`;
 
   const crumbs: { name: string; href: string }[] = [
-    { name: "首页", href: "/" },
+    { name: dict.post.home, href: localePath(locale, "/") },
     { name: section.label, href: section.href },
     ...(crumbMiddle ? [crumbMiddle] : []),
-    { name: post.category.name, href: `/categories/${post.category.slug}` },
+    {
+      name: post.category.name,
+      href: localePath(locale, `/categories/${post.category.slug}`),
+    },
   ];
+
+  const tocLabels = {
+    navAria: dict.post.tocAria,
+    toggle: dict.post.tocToggle,
+  };
 
   return (
     <>
       <ReadingProgress />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(postJsonLd(post, canonical))}
+        dangerouslySetInnerHTML={jsonLdScript(postJsonLd(post, canonical, locale))}
       />
       <script
         type="application/ld+json"
@@ -44,7 +56,10 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
 
       <div className="container-page grid gap-12 py-10 xl:grid-cols-[minmax(0,1fr)_var(--width-toc)] md:py-14">
         <article className="min-w-0 xl:col-start-1 xl:row-start-1 xl:w-[var(--width-prose)] xl:justify-self-end">
-          <nav aria-label="面包屑" className="meta-mono flex flex-wrap gap-y-1">
+          <nav
+            aria-label={dict.post.breadcrumbAria}
+            className="meta-mono flex flex-wrap gap-y-1"
+          >
             {crumbs.map((crumb, i) => (
               <span key={crumb.href}>
                 {i > 0 && <span aria-hidden> › </span>}
@@ -69,11 +84,13 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
           <div className="meta-mono mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{siteConfig.author.name}</span>
             <span aria-hidden>·</span>
-            <time dateTime={post.date}>{post.date} 发布</time>
+            <time dateTime={post.date}>{dict.post.publishedOn(post.date)}</time>
             {post.updatedDate && (
               <>
                 <span aria-hidden>·</span>
-                <time dateTime={post.updatedDate}>{post.updatedDate} 更新</time>
+                <time dateTime={post.updatedDate}>
+                  {dict.post.updatedOn(post.updatedDate)}
+                </time>
               </>
             )}
             <span aria-hidden>·</span>
@@ -102,7 +119,10 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
           {post.tags.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-2">
               {post.tags.map((tag) => (
-                <Badge key={tag.slug} href={`/tags/${tag.slug}`}>
+                <Badge
+                  key={tag.slug}
+                  href={localePath(locale, `/tags/${tag.slug}`)}
+                >
                   {tag.name}
                 </Badge>
               ))}
@@ -110,22 +130,26 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
           )}
 
           <div className="mt-6">
-            <TocCollapsible items={post.toc} />
+            <TocCollapsible items={post.toc} labels={tocLabels} />
           </div>
 
           <hr className="not-prose my-8 border-t" />
 
-          <ArticleBody post={post} />
+          <ArticleBody
+            post={post}
+            copySuccess={dict.post.copySuccess}
+            copyFailed={dict.post.copyFailed}
+          />
 
           <hr className="not-prose my-10 border-t" />
 
           {/* 文末导航 */}
-          <nav aria-label="文章导航" className="not-prose">
+          <nav aria-label={dict.post.postNavAria} className="not-prose">
             {post.series && (
               <div className="mb-8 rounded-lg border bg-surface p-5">
                 <p className="meta-mono">
                   <Link
-                    href={`/series/${post.series.slug}`}
+                    href={localePath(locale, `/series/${post.series.slug}`)}
                     className="hover:!text-foreground"
                   >
                     {post.series.title}
@@ -146,11 +170,11 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {post.series.prev ? (
                     <Link
-                      href={`/articles/${post.series.prev.slug}`}
+                      href={localePath(locale, `/articles/${post.series.prev.slug}`)}
                       className="group rounded-md border p-3 transition-colors hover:border-border-strong"
                     >
                       <p className="meta-mono flex items-center gap-1.5">
-                        <ArrowLeft className="size-3" /> 上一章
+                        <ArrowLeft className="size-3" /> {dict.post.seriesPrev}
                       </p>
                       <p className="mt-1 text-sm font-medium">
                         {post.series.prev.title}
@@ -161,11 +185,11 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
                   )}
                   {post.series.next ? (
                     <Link
-                      href={`/articles/${post.series.next.slug}`}
+                      href={localePath(locale, `/articles/${post.series.next.slug}`)}
                       className="group rounded-md border p-3 text-right transition-colors hover:border-border-strong"
                     >
                       <p className="meta-mono flex items-center justify-end gap-1.5">
-                        下一章 <ArrowRight className="size-3" />
+                        {dict.post.seriesNext} <ArrowRight className="size-3" />
                       </p>
                       <p className="mt-1 text-sm font-medium">
                         {post.series.next.title}
@@ -173,7 +197,7 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
                     </Link>
                   ) : (
                     <span className="self-center text-right text-sm text-muted-foreground">
-                      下一章即将推出
+                      {dict.post.seriesNextComingSoon}
                     </span>
                   )}
                 </div>
@@ -184,11 +208,11 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
               <div className="grid gap-3 sm:grid-cols-2">
                 {post.prev ? (
                   <Link
-                    href={postHref({ slug: post.prev.slug, kind: post.kind })}
+                    href={localePath(locale, postHref({ slug: post.prev.slug, kind: post.kind }))}
                     className="group rounded-lg border p-4 transition-colors hover:border-border-strong"
                   >
                     <p className="meta-mono flex items-center gap-1.5">
-                      <ArrowLeft className="size-3" /> 上一篇
+                      <ArrowLeft className="size-3" /> {dict.post.prev}
                     </p>
                     <p className="mt-1.5 text-sm font-medium">{post.prev.title}</p>
                   </Link>
@@ -197,11 +221,11 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
                 )}
                 {post.next && (
                   <Link
-                    href={postHref({ slug: post.next.slug, kind: post.kind })}
+                    href={localePath(locale, postHref({ slug: post.next.slug, kind: post.kind }))}
                     className="group rounded-lg border p-4 text-right transition-colors hover:border-border-strong"
                   >
                     <p className="meta-mono flex items-center justify-end gap-1.5">
-                      下一篇 <ArrowRight className="size-3" />
+                      {dict.post.next} <ArrowRight className="size-3" />
                     </p>
                     <p className="mt-1.5 text-sm font-medium">{post.next.title}</p>
                   </Link>
@@ -211,12 +235,12 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
 
             {post.related.length > 0 && (
               <div className="mt-8">
-                <SectionLabel>Related</SectionLabel>
+                <SectionLabel>{dict.post.relatedLabel}</SectionLabel>
                 <ul className="mt-3 divide-y">
                   {post.related.map((p) => (
                     <li key={p.slug}>
                       <Link
-                        href={postHref(p)}
+                        href={localePath(locale, postHref(p))}
                         className="-mx-2 flex items-baseline justify-between gap-3 rounded-xs px-2 py-2.5 transition-colors hover:bg-accent-subtle"
                       >
                         <span className="text-sm font-medium">{p.title}</span>
@@ -231,9 +255,8 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
             )}
 
             <p className="meta-mono mt-8">
-              最后更新于{" "}
               <time dateTime={post.updatedDate ?? post.date}>
-                {post.updatedDate ?? post.date}
+                {dict.post.lastUpdated(post.updatedDate ?? post.date)}
               </time>
             </p>
           </nav>
@@ -242,7 +265,7 @@ export function PostView({ post, section, crumbMiddle }: PostViewProps) {
         {/* 桌面右侧 TOC（≥xl） */}
         <aside className="hidden xl:col-start-2 xl:row-start-1 xl:block">
           <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
-            <TocList items={post.toc} />
+            <TocList items={post.toc} labels={tocLabels} />
           </div>
         </aside>
       </div>

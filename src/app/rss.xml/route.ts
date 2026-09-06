@@ -13,7 +13,9 @@ function escapeXml(input: string): string {
     .replace(/'/g, "&apos;");
 }
 
-/** 全文 RSS（技术读者在阅读器内读代码的习惯） */
+/** 全文 RSS（技术读者在阅读器内读代码的习惯）。
+ *  Phase 8B：RSS 仅输出中文内容（zh-CN 树，getContentRepository 默认 locale）；
+ *  en-US 内容出现前不做机器假翻译输出。 */
 export async function GET() {
   const repo = getContentRepository();
   const posts = (await repo.getAllPosts()).slice(0, 20);

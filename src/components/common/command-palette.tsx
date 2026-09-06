@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Kbd } from "@/components/common/kbd";
 import type { SearchHit } from "@/types/content";
+import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
+import { localePath } from "@/lib/i18n/routing";
 import { cn } from "cn";
 
 export const OPEN_PALETTE_EVENT = "ds:open-palette";
@@ -18,11 +20,19 @@ const KIND_LABEL: Record<SearchHit["kind"], string> = {
 
 const KIND_ORDER: SearchHit["kind"][] = ["article", "devlog", "note", "series"];
 
+interface CommandPaletteProps {
+  locale: Locale;
+}
+
 /**
  * ⌘K Command Palette（READING_EXPERIENCE §3 一级搜索入口）。
  * 数据来自 /api/search（ContentRepository → 未来可换 Meilisearch，UI 不变）。
+ * /api/search 搜索的是**内容**（当前全部为中文），结果链接指向中文树页面，
+ * 不做机器假翻译（Phase 8B）；界面文案与「查看全部」入口按 locale 词典化
+ * （词典含模板函数，不可跨 Server→Client 传参，故组件内按 locale 解析）。
  */
-export function CommandPalette() {
+export function CommandPalette({ locale }: CommandPaletteProps) {
+  const dict = getDictionary(locale);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -106,6 +116,9 @@ export function CommandPalette() {
     hits: results.filter((r) => r.kind === kind),
   })).filter((g) => g.hits.length > 0);
 
+  const searchPageHref = (q: string) =>
+    `${localePath(locale, "/search")}?q=${encodeURIComponent(q)}`;
+
   return (
     <div
       className="fixed inset-0 z-100 flex items-start justify-center bg-black/50 pt-[12vh] backdrop-blur-xs"
@@ -114,7 +127,7 @@ export function CommandPalette() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="搜索 DigitalScope Blog"
+        aria-label={dict.searchUi.dialogAria}
         className="mx-4 w-full max-w-xl overflow-hidden rounded-xl border bg-surface-elevated shadow-lg"
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
@@ -138,8 +151,8 @@ export function CommandPalette() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索文章、系列、标签…"
-            aria-label="搜索关键词"
+            placeholder={dict.searchUi.placeholder}
+            aria-label={dict.searchUi.inputAria}
             className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
           {loading && (
@@ -150,19 +163,20 @@ export function CommandPalette() {
         <div className="max-h-[50vh] overflow-y-auto p-2">
           {query.trim() === "" ? (
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              输入关键词开始搜索 · <Kbd>↑</Kbd> <Kbd>↓</Kbd> 选择 · <Kbd>↵</Kbd> 打开
+              {dict.searchUi.typeToSearch} · <Kbd>↑</Kbd> <Kbd>↓</Kbd>{" "}
+              {dict.searchUi.selectHint} · <Kbd>↵</Kbd> {dict.searchUi.openHint}
             </p>
           ) : !loading && results.length === 0 ? (
             <div className="px-3 py-8 text-center">
               <p className="text-sm font-medium">
-                没有找到「{query}」
+                {dict.searchUi.noResults(query)}
               </p>
               <a
-                href={`/search?q=${encodeURIComponent(query)}`}
+                href={searchPageHref(query)}
                 className="mt-2 inline-block text-sm text-accent underline underline-offset-4"
                 onClick={close}
               >
-                在搜索页查看全部 →
+                {dict.searchUi.paletteViewAll}
               </a>
             </div>
           ) : (
@@ -210,16 +224,16 @@ export function CommandPalette() {
 
         <div className="meta-mono flex items-center justify-between border-t px-4 py-2.5">
           <span className="flex items-center gap-2">
-            <Kbd>↑</Kbd><Kbd>↓</Kbd> 选择
-            <Kbd>↵</Kbd> 打开
-            <Kbd>esc</Kbd> 关闭
+            <Kbd>↑</Kbd><Kbd>↓</Kbd> {dict.searchUi.selectHint}
+            <Kbd>↵</Kbd> {dict.searchUi.openHint}
+            <Kbd>esc</Kbd> {dict.searchUi.closeHint}
           </span>
           <a
-            href={`/search?q=${encodeURIComponent(query)}`}
+            href={searchPageHref(query)}
             onClick={close}
             className="hover:!text-foreground"
           >
-            全部结果 →
+            {dict.searchUi.paletteAllResults}
           </a>
         </div>
       </div>
