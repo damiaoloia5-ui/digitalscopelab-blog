@@ -9,6 +9,7 @@ import { createHighlighter, type Highlighter } from "shiki";
 import { fromHtml } from "hast-util-from-html";
 import githubSlugger from "github-slugger";
 import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
@@ -19,6 +20,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import type { Element, Root } from "hast";
+import type { Transformer } from "unified";
 import type { Root as MdastRoot } from "mdast";
 import type { Code, Heading } from "mdast";
 import { visit } from "unist-util-visit";
@@ -428,12 +430,43 @@ function rehypeImages() {
 
 /* --------------------------------- sanitize -------------------------------- */
 
+/**
+ * Authoring 安全扩展（Authoring v1）：富文本模式经 Markdown 序列化产生的
+ * 受控 HTML（u/mark/sub/sup/span + data-ds-* 属性）在此白名单放行；
+ * 任意 style/script/event-handler 一律剥离（rehype-raw 解析原始 HTML 后，
+ * sanitize 以白名单重建，非白名单属性与标签全部丢弃）。
+ */
+const AUTHORING_TAGS = ["u", "mark", "sub", "sup", "span"] as const;
+const AUTHORING_DATA_ATTRS = [
+  "dataDsColor", "dataDsBg", "dataDsSize", "dataDsFont", "dataDsAlign",
+] as const;
+
+/**
+ * raw-HTML 剥离（Authoring v1，紧跟 rehype-raw）：
+ * 用户在 Markdown 里携带的原始 HTML 不允许出现 style / 事件属性
+ * （受控视觉一律经 data-ds-*；此处的树尚无任何可信插件输出——
+ * Shiki 配色等发生在本插件之后，不受影响）。
+ * 标签/属性的白名单过滤仍由管线末端 rehypeSanitize 统一负责。
+ */
+function rehypeStripRawStyles(): Transformer<Root> {
+  return (tree) => {
+    visit(tree, "element", (node) => {
+      if (node.properties === undefined) return;
+      delete node.properties.style;
+      for (const key of Object.keys(node.properties)) {
+        if (key.toLowerCase().startsWith("on")) delete node.properties[key];
+      }
+    });
+  };
+}
+
 const sanitizeSchema = {
   ...defaultSchema,
   tagNames: [
     ...(defaultSchema.tagNames ?? []),
     "aside", "figure", "figcaption", "details", "summary",
     "kbd", "mark", "div", "button", "input", "sup",
+    ...AUTHORING_TAGS,
   ],
   attributes: {
     ...defaultSchema.attributes,
@@ -442,6 +475,11 @@ const sanitizeSchema = {
       "className", "style", "role",
       "dataMermaid", "dataVariant", "dataTitle", "dataCopy", "dataWrap",
     ],
+    span: [...AUTHORING_DATA_ATTRS],
+    u: [],
+    mark: [],
+    sub: [],
+    sup: [],
     // 移除 a 上「className 仅限 data-footnote-backref 值」的元组限制
     a: [
       ...(defaultSchema.attributes?.a ?? []).filter(
@@ -466,7 +504,9 @@ const processor = unified()
   .use(remarkMath)
   .use(remarkCallout)
   .use(remarkCodeMeta)
-  .use(remarkRehype, { allowDangerousHtml: false })
+  .use(remarkRehype, { allowDangerousHtml: true })
+  .use(rehypeRaw)
+  .use(rehypeStripRawStyles)
   .use(rehypeMermaid)
   .use(rehypeKatex)
   .use(rehypeSlug)
