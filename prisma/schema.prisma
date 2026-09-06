@@ -1,9 +1,12 @@
-// DigitalScope Blog — 领域数据模型蓝本（CONTENT_MODEL.md §2）
+// DigitalScope Blog — 领域数据模型（正式，CONTENT_MODEL.md §2）
 //
-// ⚠️ BLUEPRINT ONLY（Phase 0.1 / D11 — Data Ownership Pending）：
-// 本仓库（Public App）不执行迁移、不建立写入路径。
-// Schema / Migration / Write ownership 待 Unified Administration Center
-// 立项后统一决定（见 ADMIN_INTEGRATION.md §6）。公开端经 ContentRepository 读取。
+// Ecosystem v1 / Phase 3（ADR 见 platform docs/decisions/022）：
+// - 本 schema 是 Blog 领域数据模型的**事实源**；本仓库拥有 schema 与迁移，
+//   公开端经 ContentRepository 只读（DB Adapter 或 Markdown fallback）。
+// - 写侧由 DigitalScope Admin（digitalscopelab-platform）承担：platform 的
+//   apps/api-server/prisma-blog/schema.prisma 是本文件的受控镜像，
+//   变更必须先改这里、再同步镜像（generate-only，不产生第二套迁移）。
+// - 数据库：MySQL（dsl_blog），与 Diagram SQLite 完全独立（ADR-021）。
 
 generator client {
   provider = "prisma-client-js"
@@ -37,6 +40,8 @@ enum ProjectStatus {
 model Post {
   id             String     @id @default(cuid())
   kind           PostKind   @default(ARTICLE)
+  /// 内容语言（zh-CN / en-US；中文优先，公开端默认读取 zh-CN）
+  locale         String     @default("zh-CN")
   title          String
   slug           String     @unique
   description    String?    @db.Text
@@ -73,7 +78,7 @@ model Post {
   revisions      Revision[]
   oldSlugs       OldSlug[]
 
-  @@index([status, publishedAt(sort: Desc)])
+  @@index([locale, status, publishedAt(sort: Desc)])
   @@index([kind, status])
   @@index([categoryId])
 }
@@ -136,6 +141,8 @@ model Tag {
 model PostTag {
   postId String
   tagId  String
+  /// 作者意图的标签展示顺序（与 Markdown frontmatter 顺序一致）
+  order  Int    @default(0)
   post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
   tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
