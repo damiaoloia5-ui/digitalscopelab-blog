@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 import { NextResponse } from "next/server";
 
 /**
@@ -10,12 +10,16 @@ import { NextResponse } from "next/server";
  *   sha256=HMAC(secret, `${timestamp}:${rawBody}`)，时间窗 ±5 分钟防重放；
  * - BLOG_REBUILD_SECRET 未配置 → 501（安全默认：不开放无签名重建）；
  * - 执行 BLOG_REBUILD_COMMAND（运维经环境变量注入的固定命令，不含任何
- *   请求输入；无注入面）；未配置命令 → 501；
+ *   请求输入）。命令经 execFile **无 shell** 执行并按空白切分为
+ *   file + argv；包含 shell 元字符（; | & > < $ ` 引号等）直接 500 拒绝
+ *   ——需要管道/重定向的场景请包装为脚本文件后再配置（见 .env.example）；
  * - 失败仅影响本次重建，不影响当前线上版本（部署由既有 symlink 流程保障）。
  */
 export const dynamic = "force-dynamic";
 
 const TIMESTAMP_WINDOW_SECONDS = 300;
+/** 无 shell 执行契约：这些字符出现即视为非法配置（避免任何 shell 语义歧义） */
+const SHELL_META = /[;&|<>$`"'*?!\n\r]/;
 
 function verifySignature(secret: string, timestamp: string, rawBody: string, signature: string): boolean {
   const expected = createHmac("sha256", secret).update(`${timestamp}:${rawBody}`).digest("hex");
@@ -48,8 +52,22 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
+  const argv = command.trim().split(/\s+/);
+  const [file, ...args] = argv;
+  if (file === undefined || SHELL_META.test(command)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "INVALID_COMMAND_CONFIG",
+          message: "BLOG_REBUILD_COMMAND 含 shell 元字符或为空（无 shell 执行契约：需要管道/重定向请包装为脚本）",
+        },
+      },
+      { status: 500, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
+    );
+  }
+
   return new Promise<NextResponse>((resolve) => {
-    exec(command, { timeout: 15 * 60 * 1000 }, (error, _stdout, stderr) => {
+    execFile(file, args, { timeout: 15 * 60 * 1000, windowsHide: true }, (error, _stdout, stderr) => {
       const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
       if (error !== null) {
         console.error("[rebuild] 失败", { message: error.message, stderr: stderr.slice(0, 500) });
