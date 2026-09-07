@@ -113,13 +113,13 @@ Inter 使用 variable font（wdth/wght 可变轴备用）。
 --surface:           oklch(1.000 0 0);         /* 卡片/代码块底 */
 --surface-elevated:  oklch(1.000 0 0);         /* Modal/浮层（靠阴影区分）*/
 --foreground:        oklch(0.215 0.008 95);   /* 墨黑 */
---text-secondary:    oklch(0.468 0.008 95);
+--text-secondary:    oklch(0.460 0.008 95);   /* Reader Polish v1.0 提档 */
 --muted:             oklch(0.955 0.004 95);    /* 弱底色 */
---muted-foreground:  oklch(0.556 0.010 95);
+--muted-foreground:  oklch(0.480 0.012 95);   /* Reader Polish v1.0 提档（surface 6.5:1）*/
 --border:            oklch(0.906 0.005 95);
 --border-strong:     oklch(0.840 0.006 95);
---accent:            oklch(0.550 0.155 254);   /* Scope Blue */
---accent-hover:      oklch((0.490 0.155 254));
+--accent:            oklch(0.530 0.155 254);   /* Scope Blue（链接 5.2:1）*/
+--accent-hover:      oklch(0.470 0.155 254);
 --accent-subtle:     oklch(0.955 0.022 254);   /* 淡蓝底（选中/hover 行）*/
 --code-bg:           oklch(0.968 0.003 95);
 --selection:         oklch(0.900 0.045 254);
@@ -134,11 +134,11 @@ Inter 使用 variable font（wdth/wght 可变轴备用）。
 --surface:           oklch(0.205 0.009 255);   /* 代码块/卡片 */
 --surface-elevated:  oklch(0.230 0.010 255);
 --foreground:        oklch(0.930 0.004 95);
---text-secondary:    oklch(0.740 0.010 95);
+--text-secondary:    oklch(0.760 0.010 95);   /* Reader Polish v1.0 提档 */
 --muted:             oklch(0.235 0.009 255);
---muted-foreground:  oklch(0.650 0.012 95);
---border:            oklch(0.295 0.010 255);
---border-strong:     oklch(0.360 0.012 255);
+--muted-foreground:  oklch(0.720 0.012 95);   /* Reader Polish v1.0 提档（surface 7.2:1）*/
+--border:            oklch(0.330 0.010 255);  /* Reader Polish v1.0 提档（卡片边界可辨）*/
+--border-strong:     oklch(0.380 0.012 255);
 --accent:            oklch(0.700 0.135 250);   /* 提亮的蓝，暗底可读 */
 --accent-hover:      oklch(0.760 0.120 250);
 --accent-subtle:     oklch(0.260 0.045 252);
@@ -151,6 +151,9 @@ Inter 使用 variable font（wdth/wght 可变轴备用）。
 - 正文 `foreground/background` ≥ 7:1（AAA）；secondary ≥ 4.5:1
 - accent 作为文字时在两种主题下均 ≥ 4.5:1（暗色提亮即为此）
 - 代码高亮主题（Shiki css-variables）逐主题校验 ≥ 4.5:1
+- **禁止用 opacity / color-mix 透明度模拟灰色文字**（Reader Polish v1.0 起：
+  实测 60–75% 透明度会把 6:1 的 token 拉到 ≈3:1 以下；辅助文字一律走
+  `--text-secondary` / `--muted-foreground`，计算器见 `scripts/contrast-audit.mjs`）
 
 ---
 

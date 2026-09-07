@@ -15,20 +15,21 @@
 
 :root {
   /* 核心色 · Light（暖纸感） */
+  /* Reader Polish v1.0：secondary/muted/accent 提档（WCAG 见 scripts/contrast-audit.mjs） */
   color-scheme: light;
   --background: oklch(0.982 0.003 95);
   --surface: oklch(1 0 0);
   --surface-elevated: oklch(1 0 0);
   --foreground: oklch(0.215 0.008 95);
-  --text-secondary: oklch(0.468 0.008 95);
+  --text-secondary: oklch(0.46 0.008 95);
   --muted: oklch(0.955 0.004 95);
-  --muted-foreground: oklch(0.496 0.012 95);
+  --muted-foreground: oklch(0.48 0.012 95);
   --border: oklch(0.906 0.005 95);
   --border-strong: oklch(0.84 0.006 95);
 
   /* 品牌 · Scope Blue */
-  --accent: oklch(0.55 0.155 254);
-  --accent-hover: oklch(0.49 0.155 254);
+  --accent: oklch(0.53 0.155 254);
+  --accent-hover: oklch(0.47 0.155 254);
   --accent-subtle: oklch(0.955 0.022 254);
 
   /* 语义色 */
@@ -103,16 +104,17 @@
 
 .dark {
   /* 核心色 · Dark（专业编辑器深蓝灰，非纯黑非霓虹） */
+  /* Reader Polish v1.0：muted 0.68→0.72（surface 上 7.2:1）、border 0.295→0.33（卡片边界可辨） */
   color-scheme: dark;
   --background: oklch(0.168 0.008 255);
   --surface: oklch(0.205 0.009 255);
   --surface-elevated: oklch(0.23 0.01 255);
   --foreground: oklch(0.93 0.004 95);
-  --text-secondary: oklch(0.74 0.01 95);
+  --text-secondary: oklch(0.76 0.01 95);
   --muted: oklch(0.235 0.009 255);
-  --muted-foreground: oklch(0.68 0.012 95);
-  --border: oklch(0.295 0.01 255);
-  --border-strong: oklch(0.36 0.012 255);
+  --muted-foreground: oklch(0.72 0.012 95);
+  --border: oklch(0.33 0.01 255);
+  --border-strong: oklch(0.38 0.012 255);
 
   --accent: oklch(0.7 0.135 250);
   --accent-hover: oklch(0.76 0.12 250);
@@ -300,6 +302,7 @@
   .prose-article {
     font-size: 1.0625rem;
     line-height: 1.85;
+    letter-spacing: 0.003em;
     color: var(--foreground);
 
     & > * + * {
@@ -444,7 +447,7 @@
     & .code-block-lang {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: color-mix(in oklch, var(--foreground) 75%, transparent);
+      color: var(--text-secondary);
 
       & .code-block-filename {
         color: var(--muted-foreground);
@@ -512,7 +515,7 @@
         left: 0;
         width: 2rem;
         text-align: right;
-        color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+        color: color-mix(in oklch, var(--muted-foreground) 85%, transparent);
         user-select: none;
       }
 
@@ -714,6 +717,14 @@
     /* KaTeX 微调 */
     & .katex {
       font-size: 1.05em;
+    }
+
+    /* 块级公式：移动端长公式横滑容器（不撑开页面） */
+    & .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-block: 0.25rem;
+      scrollbar-width: thin;
     }
   }
 }

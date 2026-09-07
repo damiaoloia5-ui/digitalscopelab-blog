@@ -96,10 +96,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     href={localePath(locale, postHref(post))}
                     className="group rounded-lg border bg-surface p-6 transition-colors duration-(--duration-fast) hover:border-border-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:col-span-2 md:p-7"
                   >
-                    <p className="meta-mono flex flex-wrap items-center gap-2">
+                      <p className="meta-mono flex flex-wrap items-center gap-2">
                       <span className="!text-accent">{dict.home.featuredLabel}</span>
                       <span aria-hidden>·</span>
-                      <span className="!text-foreground/75">{post.category.name}</span>
+                      <span className="!text-text-secondary">{post.category.name}</span>
                       <span aria-hidden>·</span>
                       <span>{post.date}</span>
                       <span aria-hidden>·</span>
@@ -119,7 +119,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     className="group rounded-lg border bg-surface p-5 transition-colors duration-(--duration-fast) hover:border-border-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                   >
                     <p className="meta-mono flex items-center gap-2">
-                      <span className="!text-foreground/75">{post.category.name}</span>
+                      <span className="!text-text-secondary">{post.category.name}</span>
                       <span aria-hidden>·</span>
                       <span>{post.date}</span>
                     </p>

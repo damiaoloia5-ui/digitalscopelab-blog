@@ -13,7 +13,7 @@ interface BadgeProps {
 export function Badge({ children, href, className }: BadgeProps) {
   const classes = cn(
     "meta-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1",
-    "!text-foreground/75 transition-colors duration-(--duration-fast)",
+    "!text-text-secondary transition-colors duration-(--duration-fast)",
     href && "hover:border-border-strong hover:bg-accent-subtle focus-visible:outline-2 focus-visible:outline-ring",
     className
   );

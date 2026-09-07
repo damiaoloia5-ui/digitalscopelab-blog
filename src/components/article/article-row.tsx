@@ -35,7 +35,7 @@ export function ArticleRow({ post, locale = "zh-CN", className }: ArticleRowProp
         {post.description}
       </p>
       <p className="meta-mono mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="!text-foreground/70">{post.category.name}</span>
+        <span className="!text-text-secondary">{post.category.name}</span>
         {post.tags.length > 0 && (
           <>
             <span aria-hidden>·</span>
