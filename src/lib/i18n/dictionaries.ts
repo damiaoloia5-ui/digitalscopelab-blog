@@ -37,6 +37,9 @@ export const zhCN = {
     searchLabel: "搜索文章（⌘K）",
     searchPlaceholder: "搜索文章…",
     github: "GitHub ↗",
+    /** 语言切换（Reader Polish v1.0）：展示目标语言名 */
+    languageTo: "English",
+    languageSwitchAria: "切换到英文（English）",
   },
 
   footer: {
@@ -129,6 +132,7 @@ export const zhCN = {
     restart: "从头读起",
     comingSoon: "即将推出",
     completed: "系列已完结",
+    chapterPublished: "Published",
   },
 
   projectsPage: {
@@ -246,6 +250,8 @@ export const zhCN = {
     prev: "上一篇",
     next: "下一篇",
     relatedLabel: "Related",
+    /** 对侧语言真实译文入口（无对照不渲染） */
+    readTranslation: "Read in English",
   },
 
   /** 列表空态（en-US 内容为空时的诚实降级 + 中文树回链） */
@@ -296,6 +302,9 @@ export const enUS = {
     searchLabel: "Search posts (⌘K)",
     searchPlaceholder: "Search posts…",
     github: "GitHub ↗",
+    /** 语言切换（Reader Polish v1.0）：展示目标语言名 */
+    languageTo: "中文",
+    languageSwitchAria: "Switch to Chinese（中文）",
   },
 
   footer: {
@@ -387,6 +396,7 @@ export const enUS = {
     restart: "Read from the start",
     comingSoon: "Coming soon",
     completed: "Series completed",
+    chapterPublished: "Published",
   },
 
   projectsPage: {
@@ -502,6 +512,8 @@ export const enUS = {
     prev: "Previous post",
     next: "Next post",
     relatedLabel: "Related",
+    /** 对侧语言真实译文入口（无对照不渲染） */
+    readTranslation: "阅读中文版",
   },
 
   empty: {

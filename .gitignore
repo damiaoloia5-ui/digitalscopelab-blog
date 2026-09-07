@@ -44,3 +44,7 @@ next-env.d.ts
 
 # local server log
 *.log
+.visual-capture/
+
+# mimosa security-scan hook state
+.mimosa/

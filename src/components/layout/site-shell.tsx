@@ -3,6 +3,7 @@ import { CommandPalette } from "@/components/common/command-palette";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
+import { getSwitchMap } from "@/lib/i18n/counterparts";
 
 interface SiteShellProps {
   locale: Locale;
@@ -14,9 +15,12 @@ interface SiteShellProps {
  * zh 树 ((public)/layout) 与 en 树 (en/layout) 分别传 locale。
  * 词典含模板函数，不可跨 Server→Client 边界传参，
  * 因此子组件统一按 locale 在各自侧解析词典。
+ *
+ * Reader Polish v1.0：构建期取语言对照路由表供 Header 切换器做路由保持。
  */
-export function SiteShell({ locale, children }: SiteShellProps) {
+export async function SiteShell({ locale, children }: SiteShellProps) {
   const dict = getDictionary(locale);
+  const switchMap = await getSwitchMap();
 
   return (
     <>
@@ -26,7 +30,7 @@ export function SiteShell({ locale, children }: SiteShellProps) {
       >
         {dict.site.skipToContent}
       </a>
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} switchMap={switchMap} />
       <main id="main-content" className="flex-1">
         {children}
       </main>

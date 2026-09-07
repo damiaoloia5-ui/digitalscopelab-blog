@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { SearchTrigger } from "@/components/common/search-trigger";
 import {
@@ -26,10 +27,12 @@ function isActive(pathname: string, href: string) {
 
 interface SiteHeaderProps {
   locale: Locale;
+  /** 构建期语言对照路由表（SiteShell 注入，路由保持用） */
+  switchMap: Record<string, string>;
 }
 
 /** 站点页头（Phase 8B：按 locale 解析词典，链接按 locale 树生成前缀） */
-export function SiteHeader({ locale }: SiteHeaderProps) {
+export function SiteHeader({ locale, switchMap }: SiteHeaderProps) {
   const dict = getDictionary(locale);
   const pathname = usePathname();
 
@@ -95,6 +98,13 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
 
           <ThemeToggle labels={dict.themeToggle} />
 
+          <LanguageSwitcher
+            locale={locale}
+            switchMap={switchMap}
+            targetLabel={dict.header.languageTo}
+            ariaLabel={dict.header.languageSwitchAria}
+          />
+
           <a
             href={siteConfig.author.github}
             target="_blank"
@@ -152,7 +162,18 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
                   </Link>
                 </SheetClose>
               </nav>
-              <div className="mt-auto border-t p-4">
+              <div className="mt-auto border-t p-2">
+                <SheetClose asChild>
+                  <LanguageSwitcher
+                    locale={locale}
+                    switchMap={switchMap}
+                    targetLabel={dict.header.languageTo}
+                    ariaLabel={dict.header.languageSwitchAria}
+                    variant="menu"
+                  />
+                </SheetClose>
+              </div>
+              <div className="border-t p-4">
                 <a
                   href={siteConfig.author.github}
                   target="_blank"

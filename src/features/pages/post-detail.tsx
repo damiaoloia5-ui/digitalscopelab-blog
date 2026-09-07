@@ -79,6 +79,12 @@ export async function PostDetailView({ locale, slug, kind }: PostDetailViewProps
   const post = await getContentRepository(locale).getPostBySlug(slug);
   if (!post || post.kind !== kind) notFound();
 
+  // 对侧语言真实译文入口（同 slug 对照约定；不存在则不渲染，绝不做假链接）
+  const counterpart = await getContentRepository(otherLocale(locale)).getPostBySlug(slug);
+  const translationHref = counterpart
+    ? localePath(otherLocale(locale), `/${kindSegment(counterpart.kind)}/${counterpart.slug}`)
+    : undefined;
+
   const crumbMiddle =
     post.kind === "devlog" && post.projectSlug
       ? {
@@ -94,6 +100,7 @@ export async function PostDetailView({ locale, slug, kind }: PostDetailViewProps
       dict={dict}
       section={sectionFor(locale, dict, kind)}
       crumbMiddle={crumbMiddle}
+      translationHref={translationHref}
     />
   );
 }

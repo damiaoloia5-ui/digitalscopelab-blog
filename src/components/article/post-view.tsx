@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Languages } from "lucide-react";
 import Link from "next/link";
 import { ArticleBody } from "@/components/article/article-body";
 import { ReadingProgress } from "@/components/article/reading-progress";
@@ -22,9 +22,11 @@ interface PostViewProps {
   section: { label: string; href: string };
   /** 面包屑第三节（如系列名 / 项目名） */
   crumbMiddle?: { name: string; href: string };
+  /** 对侧语言真实译文链接（服务端已验证存在；缺省不渲染） */
+  translationHref?: string;
 }
 
-export function PostView({ post, locale, dict, section, crumbMiddle }: PostViewProps) {
+export function PostView({ post, locale, dict, section, crumbMiddle, translationHref }: PostViewProps) {
   const canonical = `${siteConfig.url}${localePath(locale, postHref(post))}`;
 
   const crumbs: { name: string; href: string }[] = [
@@ -64,7 +66,7 @@ export function PostView({ post, locale, dict, section, crumbMiddle }: PostViewP
               <span key={crumb.href}>
                 {i > 0 && <span aria-hidden> › </span>}
                 {i === crumbs.length - 1 ? (
-                  <span className="!text-foreground/70">{crumb.name}</span>
+                  <span className="!text-text-secondary">{crumb.name}</span>
                 ) : (
                   <Link href={crumb.href} className="hover:text-foreground">
                     {crumb.name}
@@ -95,6 +97,19 @@ export function PostView({ post, locale, dict, section, crumbMiddle }: PostViewP
             )}
             <span aria-hidden>·</span>
             <span>{post.readingMinutes} min</span>
+            {translationHref && (
+              <>
+                <span aria-hidden>·</span>
+                <Link
+                  href={translationHref}
+                  hrefLang={locale === "zh-CN" ? "en-US" : "zh-CN"}
+                  className="inline-flex items-center gap-1 !text-accent hover:!text-accent-hover"
+                >
+                  <Languages aria-hidden className="size-3.5" />
+                  {dict.post.readTranslation}
+                </Link>
+              </>
+            )}
           </div>
 
           {(post.version || post.milestone) && (

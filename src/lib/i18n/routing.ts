@@ -24,6 +24,30 @@ export function otherLocale(locale: Locale): Locale {
   return locale === "zh-CN" ? "en-US" : "zh-CN";
 }
 
+/** 详情路由分段（语言切换回退判定用） */
+const DETAIL_RE = /^\/(articles|notes|devlogs|series|projects|tags|categories)\/[^/]+/;
+
+/**
+ * 语言切换目标路径（路由保持，Reader Polish v1.0）：
+ * 1. 详情页且存在真实对照内容 → 精确互跳（switchMap，构建期已验证双侧存在）；
+ * 2. 详情页但无对照内容 → 对侧语言的分区列表页（不 404、不跳首页）；
+ * 3. UI 页（列表/About/Search/…）→ 前缀映射（两棵树必然同时存在）。
+ */
+export function switchTarget(
+  pathname: string,
+  locale: Locale,
+  switchMap: Record<string, string>,
+): string {
+  const exact = switchMap[pathname];
+  if (exact) return exact;
+
+  const other = otherLocale(locale);
+  const base = locale === "en-US" ? pathname.replace(/^\/en(?=\/|$)/, "") : pathname;
+  const detail = base.match(DETAIL_RE);
+  if (detail) return localePath(other, `/${detail[1]}`);
+  return localePath(other, base === "" ? "/" : base);
+}
+
 /**
  * 站点级 UI 页（列表 / about / search / archive 等）的 canonical + hreflang：
  * zh-CN / en-US / x-default 指向对应树（两棵树必然同时存在）。
