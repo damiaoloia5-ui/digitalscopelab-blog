@@ -120,8 +120,12 @@ export async function SeriesDetailView({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{item.post.title}</span>
-                  <span className="meta-mono mt-1 block">
-                    {item.post.date} · {item.post.readingMinutes} min
+                  <span className="meta-mono mt-1 flex flex-wrap items-center gap-x-2">
+                    <span className="!text-success">{dict.seriesDetail.chapterPublished}</span>
+                    <span aria-hidden>·</span>
+                    <span>{item.post.date}</span>
+                    <span aria-hidden>·</span>
+                    <span>{item.post.readingMinutes} min</span>
                   </span>
                 </span>
                 <ArrowRight
@@ -130,9 +134,15 @@ export async function SeriesDetailView({
                 />
               </Link>
             ) : (
-              <div className="-mx-4 flex items-baseline gap-4 px-4 py-4 opacity-60">
-                <span className="meta-mono w-8 shrink-0">{String(item.order).padStart(2, "0")}</span>
-                <span className="text-sm text-muted-foreground">
+              <div className="-mx-4 flex items-baseline gap-4 px-4 py-4">
+                <span className="meta-mono w-8 shrink-0 !text-muted-foreground">
+                  {String(item.order).padStart(2, "0")}
+                </span>
+                <span className="meta-mono inline-flex items-center gap-2 !text-muted-foreground">
+                  <span
+                    aria-hidden
+                    className="inline-block size-1.5 rounded-full border border-dashed border-muted-foreground"
+                  />
                   {dict.seriesDetail.comingSoon}
                 </span>
               </div>

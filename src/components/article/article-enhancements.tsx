@@ -158,10 +158,29 @@ export function ArticleEnhancements({
         startOnLoad: false,
         theme: theme === "dark" ? "dark" : "default",
         fontFamily: "var(--font-mono), monospace",
+        // Reader Polish v1.0：显式提升连线/文字对比（默认 dark 主题 ER 连线过暗）
         themeVariables:
           theme === "dark"
-            ? { background: "transparent", primaryColor: "#23252b" }
-            : { background: "transparent", primaryColor: "#f0f0ec" },
+            ? {
+                background: "transparent",
+                primaryColor: "#2a2d35",
+                primaryTextColor: "#e6e8ee",
+                primaryBorderColor: "#6b7385",
+                lineColor: "#9aa3b5",
+                textColor: "#d6dae4",
+                edgeLabelBackground: "#20242c",
+                clusterBkg: "#232630",
+                clusterBorder: "#4a5162",
+              }
+            : {
+                background: "transparent",
+                primaryColor: "#f0f0ec",
+                primaryTextColor: "#24292f",
+                primaryBorderColor: "#8a94a8",
+                lineColor: "#5b6474",
+                textColor: "#374151",
+                edgeLabelBackground: "#ffffff",
+              },
       });
       for (const [i, block] of blocks.entries()) {
         const source = decodeURIComponent(block.dataset.mermaid ?? "");

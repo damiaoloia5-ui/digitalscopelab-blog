@@ -58,14 +58,14 @@ export async function DevlogsView({ locale }: { locale: Locale }) {
               </h2>
               <p className="meta-mono !text-success">{project.status}</p>
             </div>
-            <ol className="mt-4 divide-y border-l-2 border-border pl-5">
+            <ol className="mt-4 divide-y border-l-2 border-border-strong pl-6">
               {devlogs
                 .filter((d) => d.projectSlug === project.slug)
                 .map((log) => (
                   <li key={log.slug} className="relative py-4">
                     <span
                       aria-hidden
-                      className="absolute top-6.5 -left-[27px] size-2.5 rounded-full border-2 border-background bg-accent"
+                      className="absolute top-[1.65rem] -left-[1.72rem] size-2.5 rounded-full border-2 border-background bg-accent"
                     />
                     <Link
                       href={localePath(locale, `/devlogs/${log.slug}`)}
@@ -74,9 +74,14 @@ export async function DevlogsView({ locale }: { locale: Locale }) {
                       <p className="font-medium transition-colors group-hover:text-accent">
                         {log.title}
                       </p>
-                      <p className="meta-mono mt-1 flex flex-wrap gap-x-2">
-                        {log.version && <span className="!text-accent">{log.version}</span>}
+                      <p className="meta-mono mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {log.version && (
+                          <span className="rounded-sm border border-border-strong px-1.5 py-px !text-accent">
+                            {log.version}
+                          </span>
+                        )}
                         {log.milestone && <span>{log.milestone}</span>}
+                        {log.milestone && <span aria-hidden>·</span>}
                         <span>{log.date}</span>
                       </p>
                     </Link>

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { ArticleRow } from "@/components/article/article-row";
 import { Badge } from "@/components/common/badge";
@@ -14,6 +15,7 @@ import {
   otherLocale,
   uiAlternates,
 } from "@/lib/i18n/routing";
+import { cn } from "cn";
 
 import { localeEmptyAction } from "./locale-empty-action";
 
@@ -62,17 +64,33 @@ export async function TagsView({ locale }: { locale: Locale }) {
           </div>
 
           <h2 className="meta-mono mt-8 uppercase">{dict.tagsPage.label}</h2>
-          <div className="mt-3 flex flex-wrap gap-2.5">
-            {tags.map((t) => (
-              <Badge
-                key={t.slug}
-                href={localePath(locale, `/tags/${t.slug}`)}
-                className="px-3.5 py-1.5"
-              >
-                {t.name}
-                <span className="!text-muted-foreground">{t.count}</span>
-              </Badge>
-            ))}
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-3.5 gap-y-2.5">
+            {tags.map((t) => {
+              // 热度分级：按文章数映射字号/字重（仪表读数气质，克制两档加粗）
+              const hot = t.count >= 4;
+              const warm = t.count >= 2 && !hot;
+              return (
+                <Link
+                  key={t.slug}
+                  href={localePath(locale, `/tags/${t.slug}`)}
+                  className={cn(
+                    "meta-mono inline-flex items-baseline gap-1.5 rounded-sm px-1 -mx-1",
+                    "transition-colors duration-(--duration-fast) hover:bg-accent-subtle",
+                    "focus-visible:outline-2 focus-visible:outline-ring",
+                    hot
+                      ? "text-base !font-semibold !text-foreground"
+                      : warm
+                        ? "text-sm !font-medium !text-text-secondary"
+                        : "text-sm !text-muted-foreground"
+                  )}
+                >
+                  {t.name}
+                  <span aria-hidden className="!text-muted-foreground !font-normal">
+                    {t.count}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </>
       )}
