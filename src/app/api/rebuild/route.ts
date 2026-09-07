@@ -30,6 +30,8 @@ function verifySignature(secret: string, timestamp: string, rawBody: string, sig
 
 export async function POST(request: Request): Promise<NextResponse> {
   const secret = process.env.BLOG_REBUILD_SECRET;
+  /** Phase 6.1 轮换双值：CURRENT 必配；NEXT 可选（重叠期双读） */
+  const secretNext = process.env.BLOG_REBUILD_SECRET_NEXT;
   const command = process.env.BLOG_REBUILD_COMMAND;
   if (secret === undefined || secret.length === 0 || command === undefined || command.length === 0) {
     return NextResponse.json(
@@ -45,7 +47,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   const timestampNumber = Number(timestamp);
   const freshTimestamp =
     Number.isFinite(timestampNumber) && Math.abs(Date.now() / 1000 - timestampNumber) <= TIMESTAMP_WINDOW_SECONDS;
-  if (!freshTimestamp || !verifySignature(secret, timestamp, rawBody, signature)) {
+  const signatureOk =
+    verifySignature(secret, timestamp, rawBody, signature) ||
+    (secretNext !== undefined && secretNext.length > 0 && verifySignature(secretNext, timestamp, rawBody, signature));
+  if (!freshTimestamp || !signatureOk) {
     return NextResponse.json(
       { error: { code: "UNAUTHORIZED", message: "签名无效或时间戳过期" } },
       { status: 401, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
