@@ -165,7 +165,15 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-  --color-accent: var(--accent-subtle);
+  /*
+   * 语义分离（RC05，BLOG-CONTRAST-01）：
+   * - accent = 品牌/链接/填充色（text-accent、bg-accent 进度填充、border-accent 装饰线）
+   * - accent-subtle = hover/选中表面（hover:bg-accent-subtle，保持近背景浅色）
+   * - accent-hover = 链接悬停加深
+   * 旧映射 --color-accent → --accent-subtle 使 text-accent 落在近背景色
+   * （浅色 1.08:1 / 深色 1.24:1，WCAG 严重不足），本行为唯一修复点。
+   */
+  --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-subtle: var(--accent-subtle);
   --color-code-bg: var(--code-bg);
@@ -798,4 +806,16 @@ a.toc-link {
     font-size: 9pt;
     color: #555;
   }
+}
+
+/* ---------------------------------- Phase 6.3.8 ----------------------------------
+ * 阅读偏好：正文字号三档（S/M/L）。ReadingToolbar（Aa 弹层）挂 <html data-reading-size>；
+ * M 为缺省（不设属性）。仅缩放字号，不动行高比例与布局。
+ */
+:root[data-reading-size="s"] .prose-article {
+  font-size: 0.9375rem;
+}
+
+:root[data-reading-size="l"] .prose-article {
+  font-size: 1.1875rem;
 }

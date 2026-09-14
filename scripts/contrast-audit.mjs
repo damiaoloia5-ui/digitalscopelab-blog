@@ -1,4 +1,19 @@
-/** WCAG 对比度计算（oklch token → sRGB → 对比率）。一次性审计脚本。 */
+/** WCAG 对比度计算（oklch token → sRGB → 对比率）。一次性审计脚本。
+ *
+ * RC05 扩展：@theme inline 类层审计。
+ * 历史盲区：本脚本只审原始 CSS 变量（--accent 等），而组件实际使用
+ * Tailwind 类（text-accent / bg-accent / border-accent），类由
+ * `@theme inline` 的 `--color-*` 映射解析——映射指向 --accent-subtle 时
+ * 变量层仍然全绿（BLOG-CONTRAST-01 根因）。本节直接解析 globals.css：
+ *  1) 不变量：--color-accent 必须解析为与 --accent 相同的值；
+ *  2) 类级配对：text-accent 双主题 AA（≥4.5）；
+ *     bg-accent 填充 / border-accent 装饰线按非文本 3:1；
+ *  3) 任一文本配对 FAIL → 退出码 1（可挂 CI gate）。
+ */
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 
 function oklchToSrgb(L, C, H) {
   // OKLab → LMS'
@@ -108,4 +123,111 @@ console.log("\n=== light accent 候选（link on bg/surface ≥4.5） ===");
 for (const L of [0.55, 0.52, 0.5, 0.48]) {
   const c = [L, 0.155, 254];
   console.log(`L=${L}: surface ${ratio(c, LIGHT.surface).toFixed(2)} / bg ${ratio(c, LIGHT.background).toFixed(2)}`);
+}
+
+/* ================= RC05：@theme inline 类层审计（解析真实 globals.css） ================= */
+
+const cssPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "app", "globals.css");
+const css = readFileSync(cssPath, "utf8");
+
+/** 提取指定选择器块的声明表（仅单行声明；本文件满足该格式）。
+ * 选择器锚点带换行+花括号，避免命中 @custom-variant 等文本内的同名片段。 */
+function declarations(selector) {
+  const start = css.indexOf(`\n${selector} {`);
+  if (start < 0) throw new Error(`globals.css 中未找到 ${selector} 块`);
+  const open = css.indexOf("{", start);
+  const close = css.indexOf("}", open);
+  const body = css.slice(open + 1, close);
+  const map = new Map();
+  for (const line of body.split("\n")) {
+    const m = /^\s*(--[\w-]+)\s*:\s*([^;]+);/.exec(line);
+    if (m) map.set(m[1], m[2].trim());
+  }
+  return map;
+}
+
+const rootScope = declarations(":root");
+const darkScope = declarations(".dark");
+const themeScope = declarations("@theme inline");
+
+const OKLCH_RE = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/;
+
+/** 在作用域内递归解析变量 → oklch 三元组；不支持的形式返回 null */
+function resolveVar(name, scope) {
+  const merged = scope instanceof Map ? new Map([...rootScope, ...scope]) : rootScope;
+  const raw = merged.get(name) ?? themeScope.get(name);
+  if (raw === undefined) return null;
+  const alias = /^var\((--[\w-]+)\)$/.exec(raw);
+  if (alias) return resolveVar(alias[1], merged);
+  const oklch = OKLCH_RE.exec(raw);
+  if (oklch) return [Number(oklch[1]), Number(oklch[2]), Number(oklch[3])];
+  return null; // color-mix / hex 等不在此审计范围
+}
+
+const failures = [];
+
+const themePairs = [
+  { cls: "text-accent", themeVar: "--color-accent", kind: "text" },
+  { cls: "text-accent-hover", themeVar: "--color-accent-hover", kind: "text" },
+  { cls: "bg-accent (fill)", themeVar: "--color-accent", kind: "nontext" },
+  { cls: "border-accent", themeVar: "--color-accent", kind: "nontext" },
+];
+
+console.log("\n=== @theme inline 类层审计（解析 globals.css 实际映射） ===");
+
+// 不变量 1：--color-accent 与 --accent 必须同值（BLOG-CONTRAST-01 防回归）
+for (const [label, scope] of [["light", rootScope], ["dark", darkScope]]) {
+  const viaClass = resolveVar("--color-accent", scope);
+  const viaVar = resolveVar("--accent", scope);
+  if (viaClass === null || viaVar === null) {
+    failures.push(`[${label}] --color-accent/--accent 无法解析（新增了非 oklch 形式？）`);
+    continue;
+  }
+  const same = viaClass.every((v, i) => Math.abs(v - viaVar[i]) < 1e-9);
+  console.log(
+    `--color-accent === --accent (${label}): ${same ? "OK" : "DIVERGED"}  ` +
+      (same ? "" : `class→oklch(${viaClass}) vs var→oklch(${viaVar})`),
+  );
+  if (!same) failures.push(`[${label}] --color-accent 与 --accent 分叉（类/变量两色）`);
+}
+
+// 类级配对：双主题 × 背景/表面
+for (const [label, scope, bgs] of [
+  ["light", rootScope, [["background", "--background"], ["surface", "--surface"], ["elevated", "--surface-elevated"]]],
+  ["dark", darkScope, [["background", "--background"], ["surface", "--surface"], ["elevated", "--surface-elevated"]]],
+]) {
+  for (const pair of themePairs) {
+    const fg = resolveVar(pair.themeVar, scope);
+    if (fg === null) continue; // 形式不支持（如 color-mix），交给人工
+    for (const [bgLabel, bgVar] of bgs) {
+      const bg = resolveVar(bgVar, scope);
+      if (bg === null) continue;
+      const r = ratio(fg, bg);
+      const threshold = pair.kind === "text" ? 4.5 : 3;
+      const verdict =
+        r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA-large/non-text" : "FAIL";
+      const ok = r >= threshold;
+      console.log(
+        `${`${pair.cls} / ${bgLabel} (${label})`.padEnd(40)} ${r.toFixed(2)}:1  ${verdict}${ok ? "" : "  <-- 低于阈值"}`,
+      );
+      if (!ok) failures.push(`[${label}] ${pair.cls} on ${bgLabel} = ${r.toFixed(2)}:1（需 ≥${threshold}）`);
+    }
+  }
+}
+
+// hover 表面（bg-accent-subtle）仅作信息输出：近背景浅色是其设计意图
+for (const [label, scope] of [["light", rootScope], ["dark", darkScope]]) {
+  const subtle = resolveVar("--color-accent-subtle", scope);
+  const bg = resolveVar("--background", scope);
+  if (subtle && bg) {
+    console.log(`(info) bg-accent-subtle / background (${label}): ${ratio(subtle, bg).toFixed(2)}:1（hover 表面，设计即近背景）`);
+  }
+}
+
+if (failures.length > 0) {
+  console.error(`\n@theme 类层审计未通过（${failures.length} 项）：`);
+  for (const f of failures) console.error(`  - ${f}`);
+  process.exitCode = 1;
+} else {
+  console.log("\n@theme 类层审计通过：text-accent 双主题 AA，填充/装饰线 ≥3:1，无类/变量分叉。");
 }
