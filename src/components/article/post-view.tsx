@@ -1,7 +1,9 @@
 import { ArrowLeft, ArrowRight, ExternalLink, Languages } from "lucide-react";
 import Link from "next/link";
 import { ArticleBody } from "@/components/article/article-body";
+import { AuthorCard } from "@/components/article/author-card";
 import { ReadingProgress } from "@/components/article/reading-progress";
+import { ReadingToolbar } from "@/components/article/reading-toolbar";
 import { TocCollapsible, TocList } from "@/components/article/toc";
 import { Badge } from "@/components/common/badge";
 import { SectionLabel } from "@/components/common/section-label";
@@ -15,6 +17,15 @@ import {
 } from "@/lib/seo/json-ld";
 import { postHref, type PostDetail } from "@/types/content";
 
+/** 时效提示阈值（月）：距最后更新超过该值时展示核验提醒（Phase 6.3.8） */
+const FRESHNESS_THRESHOLD_MONTHS = 12;
+
+function isPossiblyStale(latestDate: string): boolean {
+  const months =
+    (Date.now() - new Date(latestDate).getTime()) / (1000 * 60 * 60 * 24 * 30.4);
+  return months > FRESHNESS_THRESHOLD_MONTHS;
+}
+
 interface PostViewProps {
   post: PostDetail;
   locale: Locale;
@@ -24,9 +35,19 @@ interface PostViewProps {
   crumbMiddle?: { name: string; href: string };
   /** 对侧语言真实译文链接（服务端已验证存在；缺省不渲染） */
   translationHref?: string;
+  /** Phase 6.6.4（B1）：所属系列已发布章节（真实 SeriesDetail） */
+  seriesChapters?: { order: number; slug: string; title: string }[];
 }
 
-export function PostView({ post, locale, dict, section, crumbMiddle, translationHref }: PostViewProps) {
+export function PostView({
+  post,
+  locale,
+  dict,
+  section,
+  crumbMiddle,
+  translationHref,
+  seriesChapters,
+}: PostViewProps) {
   const canonical = `${siteConfig.url}${localePath(locale, postHref(post))}`;
 
   const crumbs: { name: string; href: string }[] = [
@@ -144,6 +165,33 @@ export function PostView({ post, locale, dict, section, crumbMiddle, translation
             </p>
           )}
 
+          {/* 阅读工具行（Phase 6.6.2）：紧凑工具条（Aa 字号弹层 · 分享 · RSS） */}
+          <div className="not-prose mt-4 flex flex-wrap items-center justify-between gap-3">
+            <ReadingToolbar
+              url={canonical}
+              title={post.title}
+              rssHref="/rss.xml"
+              labels={{
+                sizeAria: dict.post.readingSizeAria,
+                sizeLabel: dict.post.readingSizeLabel,
+                sizeOptionsAria: dict.post.readingSizeAria,
+                s: dict.post.readingSizeS,
+                m: dict.post.readingSizeM,
+                l: dict.post.readingSizeL,
+                copyLink: dict.post.copyLink,
+                copyLinkDone: dict.post.copyLinkDone,
+                shareAria: dict.post.shareAria,
+                rssLabel: dict.post.rssLabel,
+              }}
+            />
+          </div>
+
+          {isPossiblyStale(post.updatedDate ?? post.date) && (
+            <p className="not-prose mt-4 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+              {dict.post.freshness(post.updatedDate ?? post.date)}
+            </p>
+          )}
+
           <div className="mt-6">
             <TocCollapsible items={post.toc} labels={tocLabels} />
           </div>
@@ -160,40 +208,66 @@ export function PostView({ post, locale, dict, section, crumbMiddle, translation
 
           {/* 文末导航 */}
           <nav aria-label={dict.post.postNavAria} className="not-prose">
+            {/* Phase 6.6.4（B1）：系列块去卡化——左规线 + 完整章节索引（开放列表） */}
             {post.series && (
-              <div className="mb-8 rounded-lg border bg-surface p-5">
-                <p className="meta-mono">
+              <div className="mb-8 border-l-2 border-accent/70 pl-5">
+                <p className="meta-mono flex flex-wrap items-center gap-x-2">
+                  <Link
+                    href={localePath(locale, `/series/${post.series.slug}`)}
+                    className="font-medium hover:!text-foreground"
+                  >
+                    {dict.post.seriesChapters}
+                  </Link>
+                  <span aria-hidden>·</span>
                   <Link
                     href={localePath(locale, `/series/${post.series.slug}`)}
                     className="hover:!text-foreground"
                   >
                     {post.series.title}
                   </Link>
-                  <span aria-hidden> · </span>
+                  <span aria-hidden>·</span>
                   <span className="!text-accent">
                     {post.series.order}/{post.series.total}
                   </span>
                 </p>
-                <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-accent"
-                    style={{
-                      width: `${Math.round((post.series.order / post.series.total) * 100)}%`,
-                    }}
-                  />
-                </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {seriesChapters && seriesChapters.length > 0 && (
+                  <ol className="mt-2 divide-y">
+                    {seriesChapters.map((chapter) => {
+                      const current = chapter.slug === post.slug;
+                      return (
+                        <li key={chapter.slug}>
+                          <Link
+                            href={localePath(locale, `/articles/${chapter.slug}`)}
+                            className="-mx-3 flex items-baseline gap-3 rounded-xs px-3 py-2.5 transition-colors hover:bg-accent-subtle"
+                          >
+                            <span className="meta-mono w-6 shrink-0 !text-muted-foreground">
+                              {String(chapter.order).padStart(2, "0")}
+                            </span>
+                            <span
+                              className={`min-w-0 flex-1 text-sm ${
+                                current ? "font-semibold !text-accent" : "font-medium"
+                              }`}
+                            >
+                              {chapter.title}
+                            </span>
+                            {current && (
+                              <span className="meta-mono shrink-0 !text-accent">
+                                {dict.post.chapterCurrent}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+                <div className="meta-mono mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   {post.series.prev ? (
                     <Link
                       href={localePath(locale, `/articles/${post.series.prev.slug}`)}
-                      className="group rounded-md border p-3 transition-colors hover:border-border-strong"
+                      className="inline-flex items-center gap-1.5 hover:!text-foreground"
                     >
-                      <p className="meta-mono flex items-center gap-1.5">
-                        <ArrowLeft className="size-3" /> {dict.post.seriesPrev}
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {post.series.prev.title}
-                      </p>
+                      <ArrowLeft className="size-3" /> {post.series.prev.title}
                     </Link>
                   ) : (
                     <span />
@@ -201,17 +275,12 @@ export function PostView({ post, locale, dict, section, crumbMiddle, translation
                   {post.series.next ? (
                     <Link
                       href={localePath(locale, `/articles/${post.series.next.slug}`)}
-                      className="group rounded-md border p-3 text-right transition-colors hover:border-border-strong"
+                      className="inline-flex items-center gap-1.5 hover:!text-foreground"
                     >
-                      <p className="meta-mono flex items-center justify-end gap-1.5">
-                        {dict.post.seriesNext} <ArrowRight className="size-3" />
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {post.series.next.title}
-                      </p>
+                      {post.series.next.title} <ArrowRight className="size-3" />
                     </Link>
                   ) : (
-                    <span className="self-center text-right text-sm text-muted-foreground">
+                    <span className="!text-muted-foreground">
                       {dict.post.seriesNextComingSoon}
                     </span>
                   )}
@@ -219,17 +288,18 @@ export function PostView({ post, locale, dict, section, crumbMiddle, translation
               </div>
             )}
 
+            {/* 同类上一篇/下一篇（去卡化：规线开放行） */}
             {(post.prev || post.next) && (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 border-t pt-4 sm:grid-cols-2">
                 {post.prev ? (
                   <Link
                     href={localePath(locale, postHref({ slug: post.prev.slug, kind: post.kind }))}
-                    className="group rounded-lg border p-4 transition-colors hover:border-border-strong"
+                    className="group -mx-2 rounded-xs px-2 py-1.5 transition-colors hover:bg-accent-subtle"
                   >
                     <p className="meta-mono flex items-center gap-1.5">
                       <ArrowLeft className="size-3" /> {dict.post.prev}
                     </p>
-                    <p className="mt-1.5 text-sm font-medium">{post.prev.title}</p>
+                    <p className="mt-1 text-sm font-medium">{post.prev.title}</p>
                   </Link>
                 ) : (
                   <span />
@@ -237,12 +307,12 @@ export function PostView({ post, locale, dict, section, crumbMiddle, translation
                 {post.next && (
                   <Link
                     href={localePath(locale, postHref({ slug: post.next.slug, kind: post.kind }))}
-                    className="group rounded-lg border p-4 text-right transition-colors hover:border-border-strong"
+                    className="group -mx-2 rounded-xs px-2 py-1.5 text-right transition-colors hover:bg-accent-subtle"
                   >
                     <p className="meta-mono flex items-center justify-end gap-1.5">
                       {dict.post.next} <ArrowRight className="size-3" />
                     </p>
-                    <p className="mt-1.5 text-sm font-medium">{post.next.title}</p>
+                    <p className="mt-1 text-sm font-medium">{post.next.title}</p>
                   </Link>
                 )}
               </div>
@@ -275,11 +345,44 @@ export function PostView({ post, locale, dict, section, crumbMiddle, translation
               </time>
             </p>
           </nav>
+
+          {/* 作者署名（Phase 6.3.3）：文末身份区块，与 Person JSON-LD 同源 */}
+          <div className="not-prose mt-8">
+            <AuthorCard locale={locale} dict={dict} />
+          </div>
         </article>
 
-        {/* 桌面右侧 TOC（≥xl） */}
+        {/* 桌面右侧 TOC（≥xl）+ 轻量上下文 rail（Phase 6.6.4 B2） */}
         <aside className="hidden xl:col-start-2 xl:row-start-1 xl:block">
-          <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
+          <div className="sticky top-24 max-h-[calc(100vh-8rem)] space-y-5 overflow-y-auto">
+            {post.series && (
+              <div className="border-t pt-3">
+                <p className="meta-mono uppercase">{dict.post.railSeries}</p>
+                <Link
+                  href={localePath(locale, `/series/${post.series.slug}`)}
+                  className="mt-1.5 block text-sm font-medium hover:text-accent"
+                >
+                  {post.series.title}
+                </Link>
+                <p className="meta-mono mt-0.5 !text-accent">
+                  {String(post.series.order).padStart(2, "0")} / {String(post.series.total).padStart(2, "0")}
+                </p>
+              </div>
+            )}
+            <div className="border-t pt-3">
+              <p className="meta-mono uppercase">{dict.post.railUpdated}</p>
+              <p className="mt-1.5 font-mono text-xs text-text-secondary">
+                <time dateTime={post.updatedDate ?? post.date}>
+                  {post.updatedDate ?? post.date}
+                </time>
+              </p>
+            </div>
+            <div className="border-t pt-3">
+              <p className="meta-mono uppercase">{dict.post.railReading}</p>
+              <p className="mt-1.5 font-mono text-xs text-text-secondary">
+                {post.readingMinutes} min
+              </p>
+            </div>
             <TocList items={post.toc} labels={tocLabels} />
           </div>
         </aside>
