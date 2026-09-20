@@ -137,6 +137,32 @@ function seriesSummary(store: ContentStore, s: SeriesRecord): SeriesSummary {
 }
 
 /** 基于内存 Store 的 ContentRepository 实现（两种数据源共用） */
+/**
+ * 标签人工描述（Phase 6.3.5 运营位）：按 slug 的诚实一句文案——
+ * 描述「这个标签下是什么」，不虚构数据。未登记者回退空串（页面走兜底文案）。
+ * DB 源同样生效（派生层共享）；Admin 侧 Tag.description 启用后可迁移至 DB。
+ */
+const TAG_DESCRIPTIONS: Record<string, string> = {
+  canvas: "浏览器 Canvas 渲染：绘制管线、脏矩形重绘与性能工程。",
+  diagram: "DigitalScope Diagram 产品的制图引擎与编辑器实现。",
+  performance: "性能优化：定位、量测与修复的完整过程记录。",
+  linux: "Linux 服务器使用与运维实践。",
+  cheatsheet: "速查表：高频命令与配置的即取即用整理。",
+  llm: "LLM 应用工程：接入、成本与可靠性。",
+  eval: "LLM 评测：为个人项目建立最简可用的评估层。",
+  mermaid: "Mermaid 图表：渲染、主题化与工程集成。",
+  css: "CSS 与设计系统：主题、排版与视觉细节。",
+  nginx: "Nginx 配置实践：反向代理、TLS 与站点加固。",
+  https: "HTTPS 证书与传输安全落地。",
+  security: "安全实践：签名、校验与防护。",
+  nodejs: "Node.js 服务端运行与部署。",
+  pm2: "PM2 进程管理：守护、日志与开机自启。",
+  deploy: "部署与发布链：从构建到上线。",
+  react: "React 实践笔记：模型、取舍与一年后的答案。",
+  nextjs: "Next.js：App Router、SSG 与渲染策略。",
+  ubuntu: "Ubuntu 系统初始化与基础配置。",
+};
+
 export function createStoreRepository(
   getStore: () => Promise<ContentStore>,
 ): ContentRepository {
@@ -147,6 +173,21 @@ export function createStoreRepository(
         .filter((p) => p.summary.featured)
         .slice(0, limit)
         .map((p) => p.summary);
+    },
+
+    async getFeaturedCollection(): Promise<{
+      pinned: PostSummary[];
+      featured: PostSummary[];
+    }> {
+      const store = await getStore();
+      return {
+        pinned: store.sortedPosts
+          .filter((p) => p.summary.pinned)
+          .map((p) => p.summary),
+        featured: store.sortedPosts
+          .filter((p) => p.summary.featured)
+          .map((p) => p.summary),
+      };
     },
 
     async getLatestPosts(limit = 10): Promise<PostSummary[]> {
@@ -236,7 +277,7 @@ export function createStoreRepository(
         for (const tag of p.summary.tags) {
           const entry = map.get(tag.slug) ?? {
             ...tag,
-            description: "",
+            description: TAG_DESCRIPTIONS[tag.slug] ?? "",
             count: 0,
             posts: [],
           };

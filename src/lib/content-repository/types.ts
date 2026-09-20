@@ -22,6 +22,9 @@ export interface ContentRepository {
   getLatestPosts(limit?: number): Promise<PostSummary[]>;
   getAllPosts(): Promise<PostSummary[]>;
   getPostsByKind(kind: PostKind): Promise<PostSummary[]>;
+
+  /** 精选集（Phase 6.3.5）：pinned 置顶 + featured 编辑精选 */
+  getFeaturedCollection(): Promise<{ pinned: PostSummary[]; featured: PostSummary[] }>;
   getPostsByTag(slug: string): Promise<TagDetail | null>;
   getPostsByCategory(slug: string): Promise<CategoryDetail | null>;
 

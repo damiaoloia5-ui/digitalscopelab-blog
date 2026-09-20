@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { renderMarkdown } from "@/lib/content/markdown";
+import { validatePostFrontmatter } from "@/lib/content/frontmatter";
 import type { Locale } from "@/lib/i18n/dictionaries";
 import type { PostKind, PostSummary, ProjectSummary } from "@/types/content";
 
@@ -58,6 +59,18 @@ async function loadStore(): Promise<ContentStore> {
     const { data, content } = matter(raw);
     const fm = data as Record<string, unknown>;
 
+    const kind = (["article", "note", "devlog"].includes(String(fm.kind))
+      ? fm.kind
+      : "article") as PostKind;
+
+    // Phase 6.3.1 / P0-1：坏标题在加载期拒绝（YAML # 截断 / 空 / 过短 / 等于 kind）
+    validatePostFrontmatter(
+      raw,
+      String(fm.title ?? ""),
+      kind,
+      `posts/${file}`,
+    );
+
     const categoryName = String(fm.category ?? "Notes");
     const tags = Array.isArray(fm.tags) ? fm.tags.map(String) : [];
 
@@ -68,9 +81,7 @@ async function loadStore(): Promise<ContentStore> {
       slug: String(fm.slug ?? file.replace(/\.md$/, "")),
       title: String(fm.title ?? "Untitled"),
       description: String(fm.description ?? ""),
-      kind: (["article", "note", "devlog"].includes(String(fm.kind))
-        ? fm.kind
-        : "article") as PostKind,
+      kind,
       date: toDateStr(fm.date),
       updatedDate: resolveUpdatedDate(fm),
       readingMinutes: rendered.readingMinutes,
