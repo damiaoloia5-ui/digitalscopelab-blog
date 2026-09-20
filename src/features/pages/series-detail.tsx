@@ -41,11 +41,21 @@ export async function SeriesDetailView({
   slug: string;
 }) {
   const dict = getDictionary(locale);
-  const series = await getContentRepository(locale).getSeriesBySlug(slug);
+  const repo = getContentRepository(locale);
+  const series = await repo.getSeriesBySlug(slug);
   if (!series) notFound();
+
+  const allSeries = await repo.getSeries();
+  // 跨系列推荐（Phase 6.3.5）：读完本系列的下一步——最新优先，取两个
+  const otherSeries = allSeries.filter((s) => s.slug !== series.slug).slice(0, 2);
 
   const percent = Math.round((series.publishedCount / series.totalCount) * 100);
   const firstPublished = series.items.find((i) => i.published && i.post);
+  /** B6：累计阅读 = 已发布章节 readingMinutes 真实聚合 */
+  const totalReading = series.items.reduce(
+    (sum, item) => sum + (item.published && item.post ? item.post.readingMinutes : 0),
+    0,
+  );
   const pathPrefix = locale === "en-US" ? "/en" : "";
 
   return (
@@ -74,9 +84,9 @@ export async function SeriesDetailView({
       </h1>
       <p className="mt-4 leading-relaxed text-text-secondary">{series.description}</p>
 
-      <div className="mt-6 flex items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div
-          className="h-1 max-w-xs flex-1 overflow-hidden rounded-full bg-muted"
+          className="h-1 min-w-24 max-w-xs flex-1 basis-32 overflow-hidden rounded-full bg-muted"
           role="progressbar"
           aria-valuenow={series.publishedCount}
           aria-valuemin={0}
@@ -93,6 +103,12 @@ export async function SeriesDetailView({
         </div>
         <p className="meta-mono shrink-0">
           {dict.seriesDetail.published(series.publishedCount, series.totalCount)}
+        </p>
+        <p className="meta-mono shrink-0 !text-muted-foreground">
+          {dict.seriesDetail.lastUpdatedLabel} {series.latestDate}
+        </p>
+        <p className="meta-mono shrink-0 !text-muted-foreground">
+          {dict.seriesDetail.totalReadingLabel} {totalReading} min
         </p>
         {firstPublished?.post && (
           <Link
@@ -155,6 +171,28 @@ export async function SeriesDetailView({
         <p className="meta-mono mt-8 flex items-center gap-2 !text-success">
           <Check className="size-4" /> {dict.seriesDetail.completed}
         </p>
+      )}
+
+      {otherSeries.length > 0 && (
+        <section aria-label={dict.seriesDetail.nextSeriesLabel} className="mt-14 border-t pt-8">
+          <h2 className="meta-mono uppercase">{dict.seriesDetail.nextSeriesLabel}</h2>
+          <div className="mt-3 border-t">
+            {otherSeries.map((other) => (
+              <Link
+                key={other.slug}
+                href={localePath(locale, `/series/${other.slug}`)}
+                className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-3.5 transition-colors hover:bg-accent-subtle"
+              >
+                <span className="font-semibold leading-snug group-hover:text-accent">
+                  {other.title}
+                </span>
+                <span className="meta-mono !text-muted-foreground">
+                  {dict.seriesPage.seriesPublished(other.publishedCount, other.totalCount)}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

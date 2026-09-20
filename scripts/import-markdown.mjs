@@ -51,10 +51,28 @@ function toDateStr(value) {
   return String(value ?? "").slice(0, 10);
 }
 
+// ---- Front matter 校验（Phase 6.3.1 / P0-1）--------------------------------
+// 与 src/lib/content/frontmatter.ts 同一规则（脚本无法 import TS；语义由
+// src/lib/content/frontmatter.test.ts 锚定）：坏标题在写库前拒绝，
+// 禁止 YAML # 注释截断类污染进入 MySQL。
+const UNQUOTED_HASH_TITLE = /^title:[ \t]+(?!"|')[^\n]*#/m;
+
+function validatePostFrontmatter(raw, title, kind) {
+  if (UNQUOTED_HASH_TITLE.test(raw)) {
+    throw new Error(`title 行未加引号且含 "#"——YAML 会把 # 后内容当注释丢弃，请写成 title: "完整标题"`);
+  }
+  const trimmed = String(title ?? "").trim();
+  if (trimmed.length === 0) throw new Error("frontmatter title 为空");
+  if (trimmed.length < 4) throw new Error(`frontmatter title 过短（"${trimmed}"，<4 字符）——疑似解析异常`);
+  if (trimmed.toLowerCase() === String(kind ?? "").toLowerCase()) {
+    throw new Error(`frontmatter title 等于 kind 名 "${trimmed}"——疑似未加引号的 # 触发 YAML 注释截断`);
+  }
+}
+
 async function readFrontmatter(dir, filename) {
   const raw = await fs.readFile(path.join(dir, filename), "utf8");
   const { data, content } = matter(raw);
-  return { fm: data, content, slug: String(data.slug ?? filename.replace(/\.md$/, "")) };
+  return { fm: data, content, raw, slug: String(data.slug ?? filename.replace(/\.md$/, "")) };
 }
 
 async function importSeries() {
@@ -100,8 +118,11 @@ async function importPosts() {
 
   for (const file of files) {
     try {
-      const { fm, content, slug } = await readFrontmatter(dir, file);
-      const kind = KIND_MAP[String(fm.kind ?? "article")] ?? "ARTICLE";
+      const { fm, content, raw, slug } = await readFrontmatter(dir, file);
+      const kindKey = String(fm.kind ?? "article");
+      const kind = KIND_MAP[kindKey] ?? "ARTICLE";
+      // Phase 6.3.1：坏标题在写库前拒绝（与 src/lib/content/frontmatter.ts 同规则）
+      validatePostFrontmatter(raw, fm.title, kindKey);
       const categoryName = String(fm.category ?? "Notes");
       const categorySlug = slugify(categoryName);
       const category = await prisma.category.upsert({

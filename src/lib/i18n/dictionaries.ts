@@ -47,7 +47,7 @@ export const zhCN = {
     externalNavAria: "外部链接",
     sections: "Sections",
     elsewhere: "Elsewhere",
-    email: "Email",
+    rss: "RSS",
     github: "GitHub ↗",
     copyright: "© 2026 DigitalScope Blog",
     poweredBy: "Powered by Next.js",
@@ -65,6 +65,7 @@ export const zhCN = {
     heroTagline: "记录开发、学习与构建产品的过程。",
     featuredSr: "Featured",
     featuredLabel: "Featured",
+    viewFeatured: "查看全部精选",
     readLink: "阅读 →",
     latestSr: "Latest Articles",
     latestLabel: "Latest",
@@ -75,6 +76,14 @@ export const zhCN = {
       `${title}：已发布 ${published} / ${total} 章`,
     seriesPublished: (published: number, total: number) =>
       `${published}/${total} 已发布`,
+    currentSeriesSr: "Current Series",
+    currentSeriesLabel: "Current Series",
+    currentSeriesInProgress: "进行中",
+    currentSeriesLatest: "最新系列",
+    currentSeriesContinue: "继续阅读",
+    contentMapLabel: "EXPLORE · 内容地图",
+    timelineLabel: "Latest Publishing",
+    timelineTitle: "出版时间线",
     devlogsSr: "Devlogs",
     devlogsLabel: "Devlogs",
     topicsSr: "Topics",
@@ -126,12 +135,16 @@ export const zhCN = {
     partsLabel: (total: number) => `Series · ${total} PARTS`,
     progressAria: (published: number, total: number) =>
       `已发布 ${published} / ${total}`,
+    /** 跨系列推荐（Phase 6.3.5） */
+    nextSeriesLabel: "继续读另一个系列",
     published: (published: number, total: number) =>
       `${published}/${total} 已发布`,
     startReading: "开始阅读",
     restart: "从头读起",
     comingSoon: "即将推出",
     completed: "系列已完结",
+    lastUpdatedLabel: "最近更新",
+    totalReadingLabel: "累计阅读",
     chapterPublished: "Published",
   },
 
@@ -188,16 +201,34 @@ export const zhCN = {
     description: "按年月浏览全部内容。",
     yearAria: (year: string) => `${year} 年`,
     postsCount: (n: number) => `${n} posts`,
+    /** 年份跳转导航（Phase 6.3.5） */
+    yearsNavAria: "年份跳转",
   },
 
   aboutPage: {
     label: "About",
     title: "关于",
-    description: "关于 DigitalScope Blog 与作者。",
+    description: "关于 DigitalScope Blog：写作方向、更新方式与联系渠道。",
     paragraphs: [
       "记录开发、学习与构建产品的过程。这里写长期主义的技术内容：完整踩坑过程、可复现的配置、系列教程与开发日志。",
-      "目前关注：服务端工程、前端体验、AI 应用与开发者工具。内容按 Series 组织成体系，按 Topic 浏览主题，也可以用 ⌘K 直接搜索。",
+      "内容按 Series 组织成体系，按 Topic 浏览主题，也可以用 ⌘K 直接搜索。所有内容在 DigitalScopeLab 生态内自有部署——写作的长期归属地。",
     ],
+    /** 写作方向（Phase 6.3.3；真实领域，不虚构） */
+    directionTitle: "写作方向",
+    directions: [
+      { label: "服务端与运维", desc: "从零搭建与维护自托管服务的完整实践——Nginx、HTTPS、进程管理与监控。" },
+      { label: "前端与渲染", desc: "渲染管线、性能与阅读体验工程：Shiki、Mermaid、SSG 与设计系统。" },
+      { label: "AI 工程", desc: "个人项目里真正可用的 LLM 应用：评测、成本与可靠性。" },
+      { label: "开发日志", desc: "Diagram 等产品的一线构建记录——决策过程比结论更有价值。" },
+    ],
+    cadenceTitle: "更新方式",
+    cadence: [
+      "随构建节奏更新：文章与产品开发同步产出，Devlog 记录过程，Article 沉淀结论。",
+      "系列内容按章节连载，已登记章节在系列页可见进度。",
+      "RSS 是最及时的订阅方式；首页与归档页随时可回看。",
+    ],
+    contactTitle: "联系",
+    contactPending: "邮箱启用前，GitHub 是最可靠的渠道；内容勘误欢迎提 Issue。",
   },
 
   searchPage: {
@@ -245,6 +276,11 @@ export const zhCN = {
     copySuccess: "已复制 ✓",
     copyFailed: "复制失败",
     seriesPrev: "上一章",
+    seriesChapters: "继续这个系列",
+    chapterCurrent: "本章",
+    railSeries: "SERIES",
+    railUpdated: "UPDATED",
+    railReading: "READING",
     seriesNext: "下一章",
     seriesNextComingSoon: "下一章即将推出",
     prev: "上一篇",
@@ -252,6 +288,44 @@ export const zhCN = {
     relatedLabel: "Related",
     /** 对侧语言真实译文入口（无对照不渲染） */
     readTranslation: "Read in English",
+    /** 分享条（Phase 6.3.2） */
+    shareLabel: "分享文章",
+    copyLink: "复制链接",
+    copyLinkDone: "链接已复制 ✓",
+    shareAria: "分享本文",
+    rssLabel: "RSS 订阅",
+    /** 阅读偏好（Phase 6.3.8） */
+    readingSizeLabel: "字号",
+    readingSizeAria: "调整正文字号",
+    readingSizeS: "小",
+    readingSizeM: "标准",
+    readingSizeL: "大",
+    /** 时效提示（Phase 6.3.8）：仅当距最后更新超过阈值时展示 */
+    freshness: (date: string) => `本文最后更新于 ${date}，技术迭代较快，请注意内容时效性`,
+  },
+
+  /** 作者署名区块（Phase 6.3.3） */
+  authorCard: {
+    label: "作者",
+    viewAll: "全部文章",
+  },
+
+  /** 精选页（Phase 6.3.5） */
+  featuredPage: {
+    label: "Featured",
+    title: "精选",
+    description: "人工挑选的入门与代表作——从这里开始读。",
+    pinnedLabel: "置顶",
+    featuredLabel: "编辑精选",
+    viewAllArticles: "浏览全部文章 →",
+  },
+
+  /** 分页（Phase 6.3.6） */
+  pagination: {
+    aria: "分页",
+    prev: "上一页",
+    next: "下一页",
+    page: (n: number) => `第 ${n} 页`,
   },
 
   /** 列表空态（en-US 内容为空时的诚实降级 + 中文树回链） */
@@ -312,7 +386,7 @@ export const enUS = {
     externalNavAria: "External links",
     sections: "Sections",
     elsewhere: "Elsewhere",
-    email: "Email",
+    rss: "RSS",
     github: "GitHub ↗",
     copyright: "© 2026 DigitalScope Blog",
     poweredBy: "Powered by Next.js",
@@ -330,6 +404,7 @@ export const enUS = {
     heroTagline: "Notes on building, learning, and shipping software.",
     featuredSr: "Featured",
     featuredLabel: "Featured",
+    viewFeatured: "All featured posts",
     readLink: "Read →",
     latestSr: "Latest Articles",
     latestLabel: "Latest",
@@ -340,6 +415,14 @@ export const enUS = {
       `${title}: ${published} / ${total} chapters published`,
     seriesPublished: (published: number, total: number) =>
       `${published}/${total} published`,
+    currentSeriesSr: "Current Series",
+    currentSeriesLabel: "Current Series",
+    currentSeriesInProgress: "In progress",
+    currentSeriesLatest: "Latest series",
+    currentSeriesContinue: "Continue reading",
+    contentMapLabel: "EXPLORE · Content map",
+    timelineLabel: "Latest Publishing",
+    timelineTitle: "Publishing timeline",
     devlogsSr: "Devlogs",
     devlogsLabel: "Devlogs",
     topicsSr: "Topics",
@@ -390,12 +473,15 @@ export const enUS = {
     partsLabel: (total: number) => `Series · ${total} PARTS`,
     progressAria: (published: number, total: number) =>
       `${published} / ${total} published`,
+    nextSeriesLabel: "Keep reading — another series",
     published: (published: number, total: number) =>
       `${published}/${total} published`,
     startReading: "Start reading",
     restart: "Read from the start",
     comingSoon: "Coming soon",
     completed: "Series completed",
+    lastUpdatedLabel: "Last updated",
+    totalReadingLabel: "Total reading",
     chapterPublished: "Published",
   },
 
@@ -452,16 +538,32 @@ export const enUS = {
     description: "Browse everything by year and month.",
     yearAria: (year: string) => year,
     postsCount: (n: number) => `${n} posts`,
+    yearsNavAria: "Jump to year",
   },
 
   aboutPage: {
     label: "About",
     title: "About",
-    description: "About DigitalScope Blog and its author.",
+    description: "About DigitalScope Blog: writing directions, cadence, and contact.",
     paragraphs: [
       "Notes on building, learning, and shipping software — full troubleshooting walkthroughs, reproducible configurations, structured series, and devlogs.",
-      "Current focus: backend engineering, frontend experience, AI applications, and developer tools. Content is organized into Series, browsable by Topic, or searchable with ⌘K. English articles are on the way — the full library is currently published in Chinese.",
+      "Content is organized into Series, browsable by Topic, or searchable with ⌘K. Everything is self-hosted within the DigitalScopeLab ecosystem — writing with long-term ownership. English articles are on the way; the full library is currently published in Chinese.",
     ],
+    directionTitle: "Writing directions",
+    directions: [
+      { label: "Server & Ops", desc: "Complete practice of building and maintaining self-hosted services — Nginx, HTTPS, process management, and monitoring." },
+      { label: "Frontend & Rendering", desc: "Rendering pipelines, performance, and reading-experience engineering: Shiki, Mermaid, SSG, and design systems." },
+      { label: "AI Engineering", desc: "LLM applications that actually work in personal projects: evaluation, cost, and reliability." },
+      { label: "Devlogs", desc: "First-hand build records of Diagram and other products — the decision process matters more than the conclusion." },
+    ],
+    cadenceTitle: "How it updates",
+    cadence: [
+      "Updated at the pace of building: articles ship alongside product work — devlogs capture the process, articles settle the conclusions.",
+      "Series publish chapter by chapter; registered chapters show their progress on the series page.",
+      "RSS is the fastest way to subscribe; the homepage and archive are always there to look back.",
+    ],
+    contactTitle: "Contact",
+    contactPending: "Until the mailbox goes live, GitHub is the most reliable channel — corrections are welcome as issues.",
   },
 
   searchPage: {
@@ -507,6 +609,11 @@ export const enUS = {
     copySuccess: "Copied ✓",
     copyFailed: "Copy failed",
     seriesPrev: "Previous chapter",
+    seriesChapters: "Continue this series",
+    chapterCurrent: "Current",
+    railSeries: "SERIES",
+    railUpdated: "UPDATED",
+    railReading: "READING",
     seriesNext: "Next chapter",
     seriesNextComingSoon: "Next chapter coming soon",
     prev: "Previous post",
@@ -514,6 +621,38 @@ export const enUS = {
     relatedLabel: "Related",
     /** 对侧语言真实译文入口（无对照不渲染） */
     readTranslation: "阅读中文版",
+    shareLabel: "Share this post",
+    copyLink: "Copy link",
+    copyLinkDone: "Link copied ✓",
+    shareAria: "Share this post",
+    rssLabel: "RSS feed",
+    readingSizeLabel: "Text size",
+    readingSizeAria: "Adjust text size",
+    readingSizeS: "Small",
+    readingSizeM: "Medium",
+    readingSizeL: "Large",
+    freshness: (date: string) => `Last updated ${date} — technology moves fast, check for currency`,
+  },
+
+  authorCard: {
+    label: "Author",
+    viewAll: "All articles",
+  },
+
+  featuredPage: {
+    label: "Featured",
+    title: "Featured",
+    description: "Hand-picked starting points and standouts — start reading here.",
+    pinnedLabel: "Pinned",
+    featuredLabel: "Editor's picks",
+    viewAllArticles: "Browse all articles →",
+  },
+
+  pagination: {
+    aria: "Pagination",
+    prev: "Previous page",
+    next: "Next page",
+    page: (n: number) => `Page ${n}`,
   },
 
   empty: {

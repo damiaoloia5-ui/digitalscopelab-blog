@@ -9,6 +9,7 @@ import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
 import { localePath, ogLocale, uiAlternates } from "@/lib/i18n/routing";
 
 import { localeEmptyAction } from "./locale-empty-action";
+import { PaginationNav, paginate } from "./pagination";
 
 export function buildNotesMetadata(locale: Locale): Metadata {
   const dict = getDictionary(locale);
@@ -20,11 +21,19 @@ export function buildNotesMetadata(locale: Locale): Metadata {
   };
 }
 
-export async function NotesView({ locale }: { locale: Locale }) {
+export async function NotesView({
+  locale,
+  page = 1,
+}: {
+  locale: Locale;
+  page?: number;
+}) {
   const dict = getDictionary(locale);
-  const notes = await getContentRepository(locale).getPostsByKind("note");
-  const pinned = notes.filter((n) => n.pinned);
-  const rest = notes.filter((n) => !n.pinned);
+  const all = await getContentRepository(locale).getPostsByKind("note");
+  const { slice: pageNotes, page: current, totalPages } = paginate(all, page);
+  const pinned = pageNotes.filter((n) => n.pinned);
+  const rest = pageNotes.filter((n) => !n.pinned);
+  const notes = pageNotes;
 
   return (
     <div className="container-page max-w-3xl py-14 md:py-16">
@@ -65,6 +74,14 @@ export async function NotesView({ locale }: { locale: Locale }) {
           ))}
         </ul>
       )}
+
+      <PaginationNav
+        page={current}
+        totalPages={totalPages}
+        basePath="/notes"
+        locale={locale}
+        dict={dict}
+      />
     </div>
   );
 }

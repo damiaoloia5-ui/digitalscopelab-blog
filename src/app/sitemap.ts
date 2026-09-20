@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteConfig.url, changeFrequency: "daily", priority: 1 },
     { url: `${siteConfig.url}/articles`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteConfig.url}/featured`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteConfig.url}/series`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteConfig.url}/devlogs`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteConfig.url}/notes`, changeFrequency: "weekly", priority: 0.6 },
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const enStaticPages: MetadataRoute.Sitemap = [
     { url: `${siteConfig.url}/en`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteConfig.url}/en/articles`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${siteConfig.url}/en/featured`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteConfig.url}/en/series`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteConfig.url}/en/devlogs`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteConfig.url}/en/notes`, changeFrequency: "weekly", priority: 0.5 },
@@ -41,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteConfig.url}/en/tags`, changeFrequency: "weekly", priority: 0.3 },
     { url: `${siteConfig.url}/en/categories`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteConfig.url}/en/about`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteConfig.url}/en/search`, changeFrequency: "yearly", priority: 0.2 },
+    // Phase 6.7 审计修复：/en/search 移出 sitemap——搜索页 robots noindex（zh 树本就未列）
   ];
 
   return [

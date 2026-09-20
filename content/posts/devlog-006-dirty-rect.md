@@ -1,5 +1,5 @@
 ---
-title: Devlog #06 · Canvas 性能优化：脏矩形重绘
+title: "Devlog #06 · Canvas 性能优化：脏矩形重绘"
 slug: devlog-006-dirty-rect
 kind: devlog
 description: 把全量重绘换成脏矩形，大文档帧率从 24fps 提到 58fps。

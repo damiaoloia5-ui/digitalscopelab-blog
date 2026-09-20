@@ -141,6 +141,30 @@ export async function TagDetailView({
         </p>
       )}
       <p className="meta-mono mt-2">{dict.tagDetail.postsCount(tag.count)}</p>
+      {/* B5：类型分布（真实 kind 计数，inline rail） */}
+      {(() => {
+        const kinds: Array<{ kind: string; label: string }> = [
+          { kind: "article", label: dict.nav.articles },
+          { kind: "note", label: dict.nav.notes },
+          { kind: "devlog", label: dict.nav.devlogs },
+        ];
+        const counts = kinds.map((entry) => ({
+          ...entry,
+          count: tag.posts.filter((post) => post.kind === entry.kind).length,
+        }));
+        const present = counts.filter((entry) => entry.count > 0);
+        if (present.length <= 1) return null;
+        return (
+          <p className="meta-mono mt-1 flex flex-wrap gap-x-4 !text-muted-foreground">
+            {present.map((entry) => (
+              <span key={entry.kind}>
+                {entry.label}{" "}
+                <span className="tabular-nums">{String(entry.count).padStart(2, "0")}</span>
+              </span>
+            ))}
+          </p>
+        );
+      })()}
 
       {tag.posts.length === 0 ? (
         <EmptyState

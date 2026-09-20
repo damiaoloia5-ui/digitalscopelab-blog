@@ -64,12 +64,13 @@ export function SiteFooter({ locale }: SiteFooterProps) {
                 {dict.footer.github}
               </a>
             </li>
+            {/* Phase 6.3.1：占位邮箱移除——真实邮箱启用前不出假联系方式（RSS 入口见下方） */}
             <li>
               <a
-                href={`mailto:${siteConfig.author.email}`}
+                href="/rss.xml"
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                {dict.footer.email}
+                {dict.footer.rss}
               </a>
             </li>
           </ul>

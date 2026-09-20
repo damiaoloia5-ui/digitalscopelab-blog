@@ -85,6 +85,15 @@ export async function PostDetailView({ locale, slug, kind }: PostDetailViewProps
     ? localePath(otherLocale(locale), `/${kindSegment(counterpart.kind)}/${counterpart.slug}`)
     : undefined;
 
+  // Phase 6.6.4（B1）：系列完整章节列表（真实 SeriesDetail；无系列则省略）
+  const seriesDetail = post.series
+    ? await getContentRepository(locale).getSeriesBySlug(post.series.slug)
+    : null;
+  const seriesChapters = (seriesDetail?.items ?? [])
+    .filter((item): item is { order: number; published: boolean; post: NonNullable<typeof item.post> } =>
+      item.published && item.post !== undefined)
+    .map((item) => ({ order: item.order, slug: item.post.slug, title: item.post.title }));
+
   const crumbMiddle =
     post.kind === "devlog" && post.projectSlug
       ? {
@@ -101,6 +110,7 @@ export async function PostDetailView({ locale, slug, kind }: PostDetailViewProps
       section={sectionFor(locale, dict, kind)}
       crumbMiddle={crumbMiddle}
       translationHref={translationHref}
+      seriesChapters={seriesChapters}
     />
   );
 }

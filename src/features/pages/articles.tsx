@@ -8,6 +8,7 @@ import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
 import { ogLocale, uiAlternates } from "@/lib/i18n/routing";
 
 import { localeEmptyAction } from "./locale-empty-action";
+import { PaginationNav, paginate } from "./pagination";
 
 export function buildArticlesMetadata(locale: Locale): Metadata {
   const dict = getDictionary(locale);
@@ -19,9 +20,16 @@ export function buildArticlesMetadata(locale: Locale): Metadata {
   };
 }
 
-export async function ArticlesView({ locale }: { locale: Locale }) {
+export async function ArticlesView({
+  locale,
+  page = 1,
+}: {
+  locale: Locale;
+  page?: number;
+}) {
   const dict = getDictionary(locale);
-  const posts = await getContentRepository(locale).getPostsByKind("article");
+  const all = await getContentRepository(locale).getPostsByKind("article");
+  const { slice: posts, page: current, totalPages } = paginate(all, page);
   const byMonth = new Map<string, typeof posts>();
   for (const post of posts) {
     const key = post.date.slice(0, 7);
@@ -36,7 +44,7 @@ export async function ArticlesView({ locale }: { locale: Locale }) {
       <h1 className="mt-4 text-3xl font-bold tracking-tight">
         {dict.articlesPage.title}
       </h1>
-      <p className="meta-mono mt-2">{dict.articlesPage.postsCount(posts.length)}</p>
+      <p className="meta-mono mt-2">{dict.articlesPage.postsCount(all.length)}</p>
 
       {posts.length === 0 ? (
         <EmptyState
@@ -56,6 +64,13 @@ export async function ArticlesView({ locale }: { locale: Locale }) {
               </div>
             </section>
           ))}
+          <PaginationNav
+            page={current}
+            totalPages={totalPages}
+            basePath="/articles"
+            locale={locale}
+            dict={dict}
+          />
         </div>
       )}
     </div>

@@ -34,7 +34,6 @@ export async function GET() {
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
       ${post.updatedDate ? `<lastBuildDate>${new Date(post.updatedDate).toUTCString()}</lastBuildDate>` : ""}
       <description><![CDATA[${contentHtml}]]></description>
-      <author>${siteConfig.author.email} (${siteConfig.author.name})</author>
       ${post.tags.map((t) => `<category>${escapeXml(t.name)}</category>`).join("")}
     </item>`;
     })

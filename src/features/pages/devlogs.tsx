@@ -8,6 +8,7 @@ import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
 import { localePath, ogLocale, uiAlternates } from "@/lib/i18n/routing";
 
 import { localeEmptyAction } from "./locale-empty-action";
+import { PaginationNav, paginate } from "./pagination";
 
 export function buildDevlogsMetadata(locale: Locale): Metadata {
   const dict = getDictionary(locale);
@@ -19,13 +20,20 @@ export function buildDevlogsMetadata(locale: Locale): Metadata {
   };
 }
 
-export async function DevlogsView({ locale }: { locale: Locale }) {
+export async function DevlogsView({
+  locale,
+  page = 1,
+}: {
+  locale: Locale;
+  page?: number;
+}) {
   const dict = getDictionary(locale);
   const repo = getContentRepository(locale);
-  const [devlogs, projects] = await Promise.all([
+  const [allDevlogs, projects] = await Promise.all([
     repo.getPostsByKind("devlog"),
     repo.getProjects(),
   ]);
+  const { slice: devlogs, page: current, totalPages } = paginate(allDevlogs, page);
   const grouped = projects.filter((p) =>
     devlogs.some((d) => d.projectSlug === p.slug),
   );
@@ -91,6 +99,14 @@ export async function DevlogsView({ locale }: { locale: Locale }) {
           </section>
         ))
       )}
+
+      <PaginationNav
+        page={current}
+        totalPages={totalPages}
+        basePath="/devlogs"
+        locale={locale}
+        dict={dict}
+      />
     </div>
   );
 }

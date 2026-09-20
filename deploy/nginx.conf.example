@@ -6,16 +6,16 @@ limit_req_zone $binary_remote_addr zone=search:10m rate=2r/s;
 
 server {
     listen 80;
-    server_name blog.example.com;
+    server_name blog.digitalscopelab.com;
     return 301 https://$host$request_uri;
 }
 
 server {
     listen 443 ssl http2;
-    server_name blog.example.com;
+    server_name blog.digitalscopelab.com;
 
-    ssl_certificate     /etc/letsencrypt/live/blog.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/blog.example.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/blog.digitalscopelab.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/blog.digitalscopelab.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_stapling on;
     ssl_stapling_verify on;

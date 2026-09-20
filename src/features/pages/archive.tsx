@@ -41,43 +41,68 @@ export async function ArchiveView({ locale }: { locale: Locale }) {
           action={localeEmptyAction(locale, dict, "/archive")}
         />
       ) : (
-        <div className="mt-10 space-y-10">
-          {archive.map((year) => (
-            <section key={year.year} aria-label={dict.archivePage.yearAria(year.year)}>
-              <h2 className="flex items-baseline gap-3">
-                <span className="text-2xl font-bold tracking-tight">{year.year}</span>
-                <span className="meta-mono">{year.count}</span>
-              </h2>
-              <div className="mt-4 space-y-6">
-                {year.months.map((month) => (
-                  <div key={month.month}>
-                    <h3 className="meta-mono uppercase">{month.month}</h3>
-                    <ul className="mt-1 divide-y">
-                      {month.posts.map((post) => (
-                        <li key={post.slug}>
-                          <Link
-                            href={localePath(locale, postHref(post))}
-                            className="-mx-3 flex items-baseline gap-3 rounded-sm px-3 py-2 transition-colors hover:bg-accent-subtle"
-                          >
-                            <span className="meta-mono shrink-0">
-                              {post.date.slice(5).replace("-", ".")}
-                            </span>
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                              {post.title}
-                            </span>
-                            <span className="meta-mono shrink-0">
-                              {post.category.name} · {post.readingMinutes} min
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        <>
+          {/* 年份跳转（Phase 6.3.5）：多年归档的纵向快速定位 */}
+          {archive.length > 1 && (
+            <nav
+              aria-label={dict.archivePage.yearsNavAria}
+              className="mt-6 flex flex-wrap gap-2"
+            >
+              {archive.map((year) => (
+                <a
+                  key={year.year}
+                  href={`#year-${year.year}`}
+                  className="rounded-md border px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+                >
+                  {year.year} · {year.count}
+                </a>
+              ))}
+            </nav>
+          )}
+
+          <div className="mt-10 space-y-10">
+            {archive.map((year) => (
+              <section
+                key={year.year}
+                id={`year-${year.year}`}
+                aria-label={dict.archivePage.yearAria(year.year)}
+                className="scroll-mt-24"
+              >
+                <h2 className="flex items-baseline gap-3">
+                  <span className="text-2xl font-bold tracking-tight">{year.year}</span>
+                  <span className="meta-mono">{year.count}</span>
+                </h2>
+                <div className="mt-4 space-y-6">
+                  {year.months.map((month) => (
+                    <div key={month.month}>
+                      <h3 className="meta-mono uppercase">{month.month}</h3>
+                      <ul className="mt-1 divide-y">
+                        {month.posts.map((post) => (
+                          <li key={post.slug}>
+                            <Link
+                              href={localePath(locale, postHref(post))}
+                              className="-mx-3 flex items-baseline gap-3 rounded-sm px-3 py-2 transition-colors hover:bg-accent-subtle"
+                            >
+                              <span className="meta-mono shrink-0">
+                                {post.date.slice(5).replace("-", ".")}
+                              </span>
+                              <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                {post.title}
+                              </span>
+                              <span className="meta-mono shrink-0">
+                                {post.category.name} · {post.readingMinutes} min
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

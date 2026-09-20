@@ -1,5 +1,5 @@
 ---
-title: Devlog #07 · Chen ER Diagram Support
+title: "Devlog #07 · Chen ER Diagram Support"
 slug: devlog-007-chen-er-diagram
 kind: devlog
 description: 为图表编辑器补上 ER 图：实体、关系线与自动布局的第一版实现。
