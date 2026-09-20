@@ -21,6 +21,20 @@ const TIMESTAMP_WINDOW_SECONDS = 300;
 /** 无 shell 执行契约：这些字符出现即视为非法配置（避免任何 shell 语义歧义） */
 const SHELL_META = /[;&|<>$`"'*?!\n\r]/;
 
+/**
+ * Phase 6.7 审计加固：重放防护（同签名在时间窗内只允许一次）。
+ * 进程内 Map（PM2 cluster 多 worker 时为每进程独立——窗口内的跨 worker 重放
+ * 仍可能通过，完整防护需共享存储；此处将单 worker 重放面收敛为一次性）。
+ */
+const seenSignatures = new Map<string, number>()
+
+function pruneSeen(): void {
+  const now = Date.now()
+  for (const [key, expiresAt] of seenSignatures) {
+    if (expiresAt <= now) seenSignatures.delete(key)
+  }
+}
+
 function verifySignature(secret: string, timestamp: string, rawBody: string, signature: string): boolean {
   const expected = createHmac("sha256", secret).update(`${timestamp}:${rawBody}`).digest("hex");
   const provided = signature.startsWith("sha256=") ? signature.slice("sha256=".length) : "";
@@ -50,12 +64,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   const signatureOk =
     verifySignature(secret, timestamp, rawBody, signature) ||
     (secretNext !== undefined && secretNext.length > 0 && verifySignature(secretNext, timestamp, rawBody, signature));
-  if (!freshTimestamp || !signatureOk) {
+  const replayKey = `${timestamp}:${signature}`;
+  pruneSeen();
+  if (!freshTimestamp || !signatureOk || seenSignatures.has(replayKey)) {
     return NextResponse.json(
-      { error: { code: "UNAUTHORIZED", message: "签名无效或时间戳过期" } },
+      { error: { code: "UNAUTHORIZED", message: "签名无效、时间戳过期或重放请求" } },
       { status: 401, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
     );
   }
+  seenSignatures.set(replayKey, Date.now() + TIMESTAMP_WINDOW_SECONDS * 1000);
 
   const argv = command.trim().split(/\s+/);
   const [file, ...args] = argv;
