@@ -87,6 +87,8 @@
   --duration-slow: 320ms;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* BLOG-THEME-TRANSITION：主题切换色彩过渡（theme-toggle 挂 .theme-transition） */
+  --duration-theme: 250ms;
 
   /* 布局 */
   --container-page: 1200px;
@@ -94,6 +96,8 @@
   --width-toc: 232px;
   --width-wide-media: 60rem;
   --gutter-toc: 48px;
+  /* BLOG-SAFE-AREA：iOS 底部安全区（TOC 抽屉/底栏避让） */
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
   /* 字体栈（CJK 走系统栈，见 DESIGN_SYSTEM §3） */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "PingFang SC",
@@ -278,6 +282,21 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+
+  /* BLOG-THEME-TRANSITION：主题切换时色彩属性 250ms 过渡（仅挂类期间生效，
+     避免常驻 transition 干扰滚动/尺寸类重排）；reduced-motion 由上方守卫降级 */
+  html.theme-transition,
+  html.theme-transition body,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color var(--duration-theme) var(--ease-in-out),
+      color var(--duration-theme) var(--ease-in-out),
+      border-color var(--duration-theme) var(--ease-in-out),
+      fill var(--duration-theme) var(--ease-in-out),
+      stroke var(--duration-theme) var(--ease-in-out) !important;
   }
 }
 

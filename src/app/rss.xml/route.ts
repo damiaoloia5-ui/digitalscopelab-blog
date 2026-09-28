@@ -31,12 +31,21 @@ export async function GET() {
       <title>${escapeXml(post.title)}</title>
       <link>${siteConfig.url}${postHref(post)}</link>
       <guid isPermaLink="true">${siteConfig.url}${postHref(post)}</guid>
-      <pubDate>${new Date(post.date).toUTCString()}</pubDate>
-      ${post.updatedDate ? `<lastBuildDate>${new Date(post.updatedDate).toUTCString()}</lastBuildDate>` : ""}
+      <pubDate>${new Date(post.updatedDate ?? post.date).toUTCString()}</pubDate>
       <description><![CDATA[${contentHtml}]]></description>
       ${post.tags.map((t) => `<category>${escapeXml(t.name)}</category>`).join("")}
     </item>`;
     })
+  );
+
+  // BLOG-RSS-NIT：lastBuildDate 是 channel 级元素（RSS 2.0），此前误置于 item 内；
+  // 语义 = 内容最后实质性变更时间 = 最新一篇的 date/updatedDate 最大值
+  const lastBuild = posts.reduce(
+    (latest, post) => {
+      const candidate = new Date(post.updatedDate ?? post.date).getTime()
+      return candidate > latest ? candidate : latest
+    },
+    0
   );
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -46,6 +55,7 @@ export async function GET() {
     <link>${siteConfig.url}</link>
     <description>${escapeXml(siteConfig.description)}</description>
     <language>zh-CN</language>
+    <lastBuildDate>${new Date(lastBuild).toUTCString()}</lastBuildDate>
     <atom:link href="${siteConfig.url}/rss.xml" rel="self" type="application/rss+xml"/>
 ${items.join("")}
   </channel>

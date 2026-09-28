@@ -52,10 +52,19 @@ export function ThemeToggle({ labels }: ThemeToggleProps) {
         ? labels.toSystem
         : labels.toLight;
 
+  // BLOG-THEME-TRANSITION：切换瞬间给 <html> 挂过渡类——色彩属性走 250ms
+  // ease 过渡（globals.css .theme-transition），reduced-motion 下被全局守卫降级
+  const switchTheme = () => {
+    const root = document.documentElement;
+    root.classList.add("theme-transition");
+    setTheme(NEXT_THEME[current] ?? "light");
+    window.setTimeout(() => root.classList.remove("theme-transition"), 350);
+  };
+
   return (
     <button
       type="button"
-      onClick={() => setTheme(NEXT_THEME[current] ?? "light")}
+      onClick={switchTheme}
       aria-label={ariaLabel || labels.fallback}
       className={cn(
         "inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground",

@@ -43,6 +43,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // BLOG-SAFE-AREA：viewport-fit=cover 使 env(safe-area-inset-*) 可用
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
     { media: "(prefers-color-scheme: dark)", color: "#1b1d23" },
@@ -67,12 +69,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={jsonLdScript(personJsonLd())}
         />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        {/* BLOG-THEME-TRANSITION：去掉 disableTransitionOnChange——主题切换走
+            globals.css 的 .theme-transition 250ms 色彩过渡（prefers-reduced-motion
+            下全局守卫已降级），避免瞬切闪烁感 */}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
         </ThemeProvider>
       </body>
