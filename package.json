@@ -12,7 +12,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
-    "import:markdown": "node scripts/import-markdown.mjs"
+    "import:markdown": "node scripts/import-markdown.mjs",
+    "reconcile:sources": "node scripts/reconcile-sources.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
