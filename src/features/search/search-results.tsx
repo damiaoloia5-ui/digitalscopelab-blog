@@ -34,22 +34,29 @@ function SearchResults({ locale }: SearchResultsProps) {
   const [query, setQuery] = useState(urlQuery);
   const [results, setResults] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
+  // BLOG-SEARCH-ERR：请求失败与"无结果"分离——失败可重试，不再静默吞入空态
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const timer = setTimeout(
       async () => {
         if (!query.trim()) {
           setResults([]);
+          setFailed(false);
           setLoading(false);
           return;
         }
         setLoading(true);
         try {
           const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=30`);
+          if (!res.ok) throw new Error(`search http ${res.status}`);
           const data = (await res.json()) as { results: SearchHit[] };
           setResults(data.results);
+          setFailed(false);
         } catch {
           setResults([]);
+          setFailed(true);
         } finally {
           setLoading(false);
         }
@@ -57,7 +64,7 @@ function SearchResults({ locale }: SearchResultsProps) {
       query.trim() === "" ? 0 : 150
     );
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, attempt]);
 
   const grouped = useMemo(() => {
     const kinds: SearchHit["kind"][] = ["article", "devlog", "note", "series"];
@@ -96,6 +103,20 @@ function SearchResults({ locale }: SearchResultsProps) {
             </div>
           ))}
         </div>
+      ) : failed ? (
+        <EmptyState
+          title={dict.searchUi.searchErrorTitle}
+          description={dict.searchUi.searchErrorDescription}
+          action={
+            <button
+              type="button"
+              onClick={() => setAttempt((n) => n + 1)}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-accent-hover"
+            >
+              {dict.searchUi.searchRetry}
+            </button>
+          }
+        />
       ) : results.length === 0 ? (
         <EmptyState
           title={dict.searchUi.noResults(query)}

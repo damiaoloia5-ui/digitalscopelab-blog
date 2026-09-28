@@ -257,6 +257,9 @@ export const zhCN = {
     noResultsDescription: "换个关键词试试，或浏览全部文章。",
     browseAll: "浏览全部文章",
     resultsCount: (n: number, query: string) => `${n} 条结果 · “${query}”`,
+    searchErrorTitle: "搜索服务暂时不可用",
+    searchErrorDescription: "请求失败，请稍后重试；本地内容仍可从文章列表浏览。",
+    searchRetry: "重试",
   },
 
   /** 文章阅读内核（PostView / TOC / 代码增强） */
@@ -591,6 +594,10 @@ export const enUS = {
     noResultsDescription: "Try different keywords, or browse all posts.",
     browseAll: "Browse all posts",
     resultsCount: (n: number, query: string) => `${n} results · “${query}”`,
+    searchErrorTitle: "Search is temporarily unavailable",
+    searchErrorDescription:
+      "The request failed. Please retry later; local content is still browsable from the post list.",
+    searchRetry: "Retry",
   },
 
   post: {
