@@ -26,18 +26,27 @@ export function buildHomeMetadata(locale: Locale): Metadata {
 export async function HomeView({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const repo = getContentRepository(locale);
-  const [featured, latest, series, devlogs, notes, articles, categories, tags, projects] =
-    await Promise.all([
-      repo.getFeaturedPosts(3),
-      repo.getLatestPosts(7),
-      repo.getSeries(),
-      repo.getPostsByKind("devlog"),
-      repo.getPostsByKind("note"),
-      repo.getPostsByKind("article"),
-      repo.getCategories(),
-      repo.getTags(),
-      repo.getProjects(),
-    ]);
+  const [
+    featured,
+    latest,
+    series,
+    devlogs,
+    notes,
+    articles,
+    categories,
+    tags,
+    projects,
+  ] = await Promise.all([
+    repo.getFeaturedPosts(3),
+    repo.getLatestPosts(7),
+    repo.getSeries(),
+    repo.getPostsByKind("devlog"),
+    repo.getPostsByKind("note"),
+    repo.getPostsByKind("article"),
+    repo.getCategories(),
+    repo.getTags(),
+    repo.getProjects(),
+  ]);
 
   /** B3：内容地图（真实计数；B4：出版时间线源 = 全 kind 按时间混排） */
   const kindHref = (kind: string) =>
@@ -62,9 +71,13 @@ export async function HomeView({ locale }: { locale: Locale }) {
    * 当前系列（Phase 6.6.2）：优先取「已发布且未完结」的系列中最近更新的一个；
    * 若全部完结则回退为最新系列。数据全部来自真实系列配置，绝不虚构进度。
    */
-  const byLatest = [...series].sort((a, b) => b.latestDate.localeCompare(a.latestDate));
+  const byLatest = [...series].sort((a, b) =>
+    b.latestDate.localeCompare(a.latestDate),
+  );
   const currentSeries =
-    byLatest.find((s) => s.publishedCount > 0 && s.publishedCount < s.totalCount) ??
+    byLatest.find(
+      (s) => s.publishedCount > 0 && s.publishedCount < s.totalCount,
+    ) ??
     byLatest[0] ??
     null;
   const seriesInProgress = currentSeries
@@ -98,7 +111,11 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 {dict.home.currentSeriesLabel}
               </span>
               <span aria-hidden>·</span>
-              <span className={seriesInProgress ? "!text-success" : "!text-text-secondary"}>
+              <span
+                className={
+                  seriesInProgress ? "!text-success" : "!text-text-secondary"
+                }
+              >
                 {seriesInProgress
                   ? dict.home.currentSeriesInProgress
                   : dict.home.currentSeriesLatest}
@@ -118,7 +135,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
             {/* 内联进度线：细线 + 已发布计数 + 继续阅读（无完整矩形包裹） */}
             <div className="mt-3 flex items-center gap-3">
               <span className="meta-mono shrink-0">
-                {dict.home.seriesPublished(currentSeries.publishedCount, currentSeries.totalCount)}
+                {dict.home.seriesPublished(
+                  currentSeries.publishedCount,
+                  currentSeries.totalCount,
+                )}
               </span>
               <span
                 className="relative h-px min-w-8 flex-1 bg-border"
@@ -129,7 +149,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                 aria-label={dict.home.seriesProgressAria(
                   currentSeries.title,
                   currentSeries.publishedCount,
-                  currentSeries.totalCount
+                  currentSeries.totalCount,
                 )}
               >
                 <span
@@ -157,14 +177,40 @@ export async function HomeView({ locale }: { locale: Locale }) {
           aria-label={dict.home.contentMapLabel}
           className="container-page flex flex-wrap items-baseline gap-x-7 gap-y-2 border-y py-3"
         >
-          <span className="meta-mono !text-accent">{dict.home.contentMapLabel}</span>
+          <span className="meta-mono !text-accent">
+            {dict.home.contentMapLabel}
+          </span>
           {[
-            { label: dict.nav.articles, count: articles.length, href: kindHref("articles") },
-            { label: dict.nav.notes, count: notes.length, href: kindHref("notes") },
-            { label: dict.nav.devlogs, count: devlogs.length, href: kindHref("devlogs") },
-            { label: dict.nav.series, count: series.length, href: localePath(locale, "/series") },
-            { label: dict.projectsPage.label, count: projects.length, href: localePath(locale, "/projects") },
-            { label: dict.nav.archive, count: undefined, href: localePath(locale, "/archive") },
+            {
+              label: dict.nav.articles,
+              count: articles.length,
+              href: kindHref("articles"),
+            },
+            {
+              label: dict.nav.notes,
+              count: notes.length,
+              href: kindHref("notes"),
+            },
+            {
+              label: dict.nav.devlogs,
+              count: devlogs.length,
+              href: kindHref("devlogs"),
+            },
+            {
+              label: dict.nav.series,
+              count: series.length,
+              href: localePath(locale, "/series"),
+            },
+            {
+              label: dict.projectsPage.label,
+              count: projects.length,
+              href: localePath(locale, "/projects"),
+            },
+            {
+              label: dict.nav.archive,
+              count: undefined,
+              href: localePath(locale, "/archive"),
+            },
           ].map((entry) => (
             <Link
               key={entry.href}
@@ -177,7 +223,9 @@ export async function HomeView({ locale }: { locale: Locale }) {
                   {String(entry.count).padStart(2, "0")}
                 </span>
               )}
-              <span aria-hidden className="!text-muted-foreground">→</span>
+              <span aria-hidden className="!text-muted-foreground">
+                →
+              </span>
             </Link>
           ))}
         </nav>
@@ -195,7 +243,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
       ) : (
         <>
           {/* § 01 Featured */}
-          <section className="container-page" aria-labelledby="featured-heading">
+          <section
+            className="container-page"
+            aria-labelledby="featured-heading"
+          >
             <SectionLabel index="01">
               <span id="featured-heading" className="sr-only">
                 {dict.home.featuredSr}
@@ -211,9 +262,13 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     className="group border-t-2 border-border-strong pt-5 transition-colors duration-(--duration-fast) hover:border-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:col-span-2"
                   >
                     <p className="meta-mono flex flex-wrap items-center gap-2">
-                      <span className="!text-accent">{dict.home.featuredLabel}</span>
+                      <span className="!text-accent">
+                        {dict.home.featuredLabel}
+                      </span>
                       <span aria-hidden>·</span>
-                      <span className="!text-text-secondary">{post.category.name}</span>
+                      <span className="!text-text-secondary">
+                        {post.category.name}
+                      </span>
                       <span aria-hidden>·</span>
                       <span>{post.date}</span>
                       <span aria-hidden>·</span>
@@ -233,7 +288,9 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     className="group border-t border-border pt-4 transition-colors duration-(--duration-fast) hover:border-border-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                   >
                     <p className="meta-mono flex items-center gap-2">
-                      <span className="!text-text-secondary">{post.category.name}</span>
+                      <span className="!text-text-secondary">
+                        {post.category.name}
+                      </span>
                       <span aria-hidden>·</span>
                       <span>{post.date}</span>
                     </p>
@@ -245,10 +302,12 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     </p>
                     <p className="meta-mono mt-3.5 flex items-center justify-between">
                       <span>{post.readingMinutes} min</span>
-                      <span className="group-hover:!text-accent">{dict.home.readLink}</span>
+                      <span className="group-hover:!text-accent">
+                        {dict.home.readLink}
+                      </span>
                     </p>
                   </Link>
-                )
+                ),
               )}
             </div>
             <p className="mt-5">
@@ -262,7 +321,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
           </section>
 
           {/* § 02 出版时间线（B4）：全 kind 混排——日期 · 类型 · 标题 · 系列 · 标签 */}
-          <section className="container-page pt-16" aria-labelledby="latest-heading">
+          <section
+            className="container-page pt-16"
+            aria-labelledby="latest-heading"
+          >
             <SectionLabel index="02">
               <span id="latest-heading" className="sr-only">
                 {dict.home.latestSr}
@@ -271,15 +333,20 @@ export async function HomeView({ locale }: { locale: Locale }) {
             </SectionLabel>
             <ol className="mt-4 max-w-3xl border-t">
               {latest.map((post) => {
-                const seriesInfo = post.seriesSlug ? seriesBySlug.get(post.seriesSlug) : undefined;
+                const seriesInfo = post.seriesSlug
+                  ? seriesBySlug.get(post.seriesSlug)
+                  : undefined;
                 const kindLabel =
                   post.kind === "devlog"
-                    ? "DEVLOG"
+                    ? dict.home.kindDevlog
                     : post.kind === "note"
-                      ? "NOTE"
-                      : "ARTICLE";
+                      ? dict.home.kindNote
+                      : dict.home.kindArticle;
                 return (
-                  <li key={`${post.kind}-${post.slug}`} className="border-b py-3.5">
+                  <li
+                    key={`${post.kind}-${post.slug}`}
+                    className="border-b py-3.5"
+                  >
                     <Link
                       href={localePath(locale, postHref(post))}
                       className="group flex flex-wrap items-baseline gap-x-3 gap-y-1"
@@ -287,7 +354,9 @@ export async function HomeView({ locale }: { locale: Locale }) {
                       <span className="meta-mono w-16 shrink-0 !text-muted-foreground">
                         {formatDay(post.date)}
                       </span>
-                      <span className="meta-mono w-16 shrink-0 !text-accent">{kindLabel}</span>
+                      <span className="meta-mono w-16 shrink-0 !text-accent">
+                        {kindLabel}
+                      </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-accent">
                         {post.title}
                       </span>
@@ -315,7 +384,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
           {/* § 03 Series */}
           {series.length > 0 && (
-            <section className="container-page pt-16" aria-labelledby="series-heading">
+            <section
+              className="container-page pt-16"
+              aria-labelledby="series-heading"
+            >
               <SectionLabel index="03">
                 <span id="series-heading" className="sr-only">
                   {dict.home.seriesSr}
@@ -325,7 +397,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
               <div className="mt-8 grid max-w-4xl gap-5 sm:grid-cols-2">
                 {series.map((s) => {
                   const percent = Math.round(
-                    (s.publishedCount / s.totalCount) * 100
+                    (s.publishedCount / s.totalCount) * 100,
                   );
                   return (
                     <Link
@@ -348,7 +420,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
                         aria-label={dict.home.seriesProgressAria(
                           s.title,
                           s.publishedCount,
-                          s.totalCount
+                          s.totalCount,
                         )}
                       >
                         <div
@@ -357,7 +429,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
                         />
                       </div>
                       <p className="meta-mono mt-2">
-                        {dict.home.seriesPublished(s.publishedCount, s.totalCount)}
+                        {dict.home.seriesPublished(
+                          s.publishedCount,
+                          s.totalCount,
+                        )}
                       </p>
                     </Link>
                   );
@@ -368,7 +443,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
           {/* § 04 Topics */}
           {(categories.length > 0 || tags.length > 0) && (
-            <section className="container-page pt-16" aria-labelledby="topics-heading">
+            <section
+              className="container-page pt-16"
+              aria-labelledby="topics-heading"
+            >
               <SectionLabel index="04">
                 <span id="topics-heading" className="sr-only">
                   {dict.home.topicsSr}
@@ -383,7 +461,9 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     className="px-3.5 py-1.5"
                   >
                     {topic.name}
-                    <span className="!text-muted-foreground">{topic.count}</span>
+                    <span className="!text-muted-foreground">
+                      {topic.count}
+                    </span>
                   </Badge>
                 ))}
                 {tags.slice(0, 8).map((tag) => (
@@ -401,7 +481,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
 
           {/* § 05 Currently Building */}
           {projects.length > 0 && (
-            <section className="container-page pt-16" aria-labelledby="building-heading">
+            <section
+              className="container-page pt-16"
+              aria-labelledby="building-heading"
+            >
               <SectionLabel index="05">
                 <span id="building-heading" className="sr-only">
                   {dict.home.buildingSr}
@@ -420,8 +503,12 @@ export async function HomeView({ locale }: { locale: Locale }) {
                     >
                       {project.name}
                     </Link>
-                    <span className="text-sm text-text-secondary">{project.tagline}</span>
-                    <span className="meta-mono !text-success">{project.status}</span>
+                    <span className="text-sm text-text-secondary">
+                      {project.tagline}
+                    </span>
+                    <span className="meta-mono !text-success">
+                      {project.status}
+                    </span>
                   </li>
                 ))}
               </ul>

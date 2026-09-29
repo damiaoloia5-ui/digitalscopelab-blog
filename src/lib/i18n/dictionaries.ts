@@ -20,12 +20,12 @@ export const zhCN = {
   },
 
   nav: {
-    articles: "Articles",
-    series: "Series",
-    devlogs: "Devlogs",
-    notes: "Notes",
-    archive: "Archive",
-    about: "About",
+    articles: "文章",
+    series: "系列",
+    devlogs: "开发日志",
+    notes: "随记",
+    archive: "归档",
+    about: "关于",
   },
 
   header: {
@@ -45,8 +45,8 @@ export const zhCN = {
   footer: {
     sectionsNavAria: "页脚导航",
     externalNavAria: "外部链接",
-    sections: "Sections",
-    elsewhere: "Elsewhere",
+    sections: "栏目",
+    elsewhere: "外部链接",
     rss: "RSS",
     github: "GitHub ↗",
     copyright: "© 2026 DigitalScope Blog",
@@ -63,44 +63,47 @@ export const zhCN = {
   home: {
     heroTitle: "Engineering · Software · AI · Notes",
     heroTagline: "记录开发、学习与构建产品的过程。",
-    featuredSr: "Featured",
-    featuredLabel: "Featured",
+    featuredSr: "精选",
+    featuredLabel: "精选",
     viewFeatured: "查看全部精选",
     readLink: "阅读 →",
-    latestSr: "Latest Articles",
-    latestLabel: "Latest",
+    latestSr: "最新文章",
+    latestLabel: "最新",
     allArticles: "全部文章",
-    seriesSr: "Series",
-    seriesLabel: "Series",
+    seriesSr: "系列",
+    seriesLabel: "系列",
     seriesProgressAria: (title: string, published: number, total: number) =>
       `${title}：已发布 ${published} / ${total} 章`,
     seriesPublished: (published: number, total: number) =>
       `${published}/${total} 已发布`,
-    currentSeriesSr: "Current Series",
-    currentSeriesLabel: "Current Series",
+    currentSeriesSr: "进行中的系列",
+    currentSeriesLabel: "进行中的系列",
     currentSeriesInProgress: "进行中",
     currentSeriesLatest: "最新系列",
     currentSeriesContinue: "继续阅读",
-    contentMapLabel: "EXPLORE · 内容地图",
-    timelineLabel: "Latest Publishing",
+    contentMapLabel: "探索 · 内容地图",
+    timelineLabel: "最新发布",
+    kindArticle: "文章",
+    kindNote: "随记",
+    kindDevlog: "开发日志",
     timelineTitle: "出版时间线",
-    devlogsSr: "Devlogs",
-    devlogsLabel: "Devlogs",
-    topicsSr: "Topics",
-    topicsLabel: "Topics",
-    buildingSr: "Currently Building",
-    buildingLabel: "Currently Building",
+    devlogsSr: "开发日志",
+    devlogsLabel: "开发日志",
+    topicsSr: "主题",
+    topicsLabel: "主题",
+    buildingSr: "正在建设",
+    buildingLabel: "正在建设",
   },
 
   articlesPage: {
-    label: "Articles",
+    label: "文章",
     title: "全部文章",
     description: "全部技术文章：按时间倒序浏览。",
     postsCount: (n: number) => `${n} posts`,
   },
 
   notesPage: {
-    label: "Notes",
+    label: "随记",
     title: "笔记",
     intro: "比正式文章更轻：踩坑记录、命令速查与短知识。",
     description: "轻量笔记：踩坑、命令与快知识。",
@@ -108,14 +111,14 @@ export const zhCN = {
   },
 
   devlogsPage: {
-    label: "Devlogs",
+    label: "开发日志",
     title: "开发日志",
     intro: "记录每个项目的构建过程：做了什么、为什么、下一步。",
     description: "项目开发日志：按项目分组的时间线。",
   },
 
   seriesPage: {
-    label: "Series",
+    label: "系列",
     title: "系列",
     intro: "像读一本书一样连续阅读——每个系列围绕一个主题循序渐进。",
     description: "体系化系列教程：按章节连续阅读。",
@@ -127,7 +130,7 @@ export const zhCN = {
   },
 
   seriesDetail: {
-    label: "Series",
+    label: "系列",
     /** generateMetadata 标题后缀 */
     titleSuffix: "（系列）",
     crumbHome: "首页",
@@ -145,11 +148,11 @@ export const zhCN = {
     completed: "系列已完结",
     lastUpdatedLabel: "最近更新",
     totalReadingLabel: "累计阅读",
-    chapterPublished: "Published",
+    chapterPublished: "已发布",
   },
 
   projectsPage: {
-    label: "Projects",
+    label: "项目",
     title: "项目",
     intro: "Currently building——每个项目都有对应的 Devlog 时间线。",
     description: "正在构建的项目。",
@@ -159,15 +162,15 @@ export const zhCN = {
   },
 
   projectDetail: {
-    label: "Project",
+    label: "项目",
     startedAt: (date: string) => `始于 ${date}`,
     devlogCount: (n: number) => `${n} devlogs`,
-    devlogTimeline: "Devlog Timeline",
+    devlogTimeline: "开发日志时间线",
     noDevlogs: "尚未发布开发日志。",
   },
 
   categoriesPage: {
-    label: "Categories",
+    label: "分类",
     title: "分类",
     description: "全部分类。",
     tagsHintPrefix: "查看标签索引请访问",
@@ -175,20 +178,20 @@ export const zhCN = {
   },
 
   categoryDetail: {
-    label: "Category",
+    label: "分类",
     title: (name: string) => `分类：${name}`,
     descriptionFallback: (name: string) => `分类 ${name} 下的全部内容。`,
     postsCount: (n: number) => `${n} posts`,
   },
 
   tagsPage: {
-    label: "Topics & Tags",
+    label: "主题与标签",
     title: "标签",
     description: "全部标签索引。",
   },
 
   tagDetail: {
-    label: "Tag",
+    label: "标签",
     title: (name: string) => `#${name}`,
     titleMeta: (name: string) => `标签：${name}`,
     descriptionFallback: (name: string) => `标签 ${name} 下的全部内容。`,
@@ -196,7 +199,7 @@ export const zhCN = {
   },
 
   archivePage: {
-    label: "Archive",
+    label: "归档",
     title: "归档",
     description: "按年月浏览全部内容。",
     yearAria: (year: string) => `${year} 年`,
@@ -206,7 +209,7 @@ export const zhCN = {
   },
 
   aboutPage: {
-    label: "About",
+    label: "关于",
     title: "关于",
     description: "关于 DigitalScope Blog：写作方向、更新方式与联系渠道。",
     paragraphs: [
@@ -216,10 +219,22 @@ export const zhCN = {
     /** 写作方向（Phase 6.3.3；真实领域，不虚构） */
     directionTitle: "写作方向",
     directions: [
-      { label: "服务端与运维", desc: "从零搭建与维护自托管服务的完整实践——Nginx、HTTPS、进程管理与监控。" },
-      { label: "前端与渲染", desc: "渲染管线、性能与阅读体验工程：Shiki、Mermaid、SSG 与设计系统。" },
-      { label: "AI 工程", desc: "个人项目里真正可用的 LLM 应用：评测、成本与可靠性。" },
-      { label: "开发日志", desc: "Diagram 等产品的一线构建记录——决策过程比结论更有价值。" },
+      {
+        label: "服务端与运维",
+        desc: "从零搭建与维护自托管服务的完整实践——Nginx、HTTPS、进程管理与监控。",
+      },
+      {
+        label: "前端与渲染",
+        desc: "渲染管线、性能与阅读体验工程：Shiki、Mermaid、SSG 与设计系统。",
+      },
+      {
+        label: "AI 工程",
+        desc: "个人项目里真正可用的 LLM 应用：评测、成本与可靠性。",
+      },
+      {
+        label: "开发日志",
+        desc: "Diagram 等产品的一线构建记录——决策过程比结论更有价值。",
+      },
     ],
     cadenceTitle: "更新方式",
     cadence: [
@@ -232,7 +247,7 @@ export const zhCN = {
   },
 
   searchPage: {
-    label: "Search",
+    label: "搜索",
     title: "搜索",
     description: "搜索 DigitalScope Blog 的文章、系列与标签。",
   },
@@ -258,7 +273,8 @@ export const zhCN = {
     browseAll: "浏览全部文章",
     resultsCount: (n: number, query: string) => `${n} 条结果 · “${query}”`,
     searchErrorTitle: "搜索服务暂时不可用",
-    searchErrorDescription: "请求失败，请稍后重试；本地内容仍可从文章列表浏览。",
+    searchErrorDescription:
+      "请求失败，请稍后重试；本地内容仍可从文章列表浏览。",
     searchRetry: "重试",
   },
 
@@ -268,8 +284,8 @@ export const zhCN = {
     postNavAria: "文章导航",
     home: "首页",
     sectionArticle: "文章",
-    sectionNote: "Notes",
-    sectionDevlog: "Devlogs",
+    sectionNote: "随记",
+    sectionDevlog: "开发日志",
     projectCrumbFallback: "项目",
     publishedOn: (date: string) => `${date} 发布`,
     updatedOn: (date: string) => `${date} 更新`,
@@ -281,16 +297,16 @@ export const zhCN = {
     seriesPrev: "上一章",
     seriesChapters: "继续这个系列",
     chapterCurrent: "本章",
-    railSeries: "SERIES",
-    railUpdated: "UPDATED",
-    railReading: "READING",
+    railSeries: "系列",
+    railUpdated: "更新",
+    railReading: "阅读",
     seriesNext: "下一章",
     seriesNextComingSoon: "下一章即将推出",
     prev: "上一篇",
     next: "下一篇",
-    relatedLabel: "Related",
+    relatedLabel: "相关阅读",
     /** 对侧语言真实译文入口（无对照不渲染） */
-    readTranslation: "Read in English",
+    readTranslation: "阅读英文版",
     /** 分享条（Phase 6.3.2） */
     shareLabel: "分享文章",
     copyLink: "复制链接",
@@ -304,7 +320,8 @@ export const zhCN = {
     readingSizeM: "标准",
     readingSizeL: "大",
     /** 时效提示（Phase 6.3.8）：仅当距最后更新超过阈值时展示 */
-    freshness: (date: string) => `本文最后更新于 ${date}，技术迭代较快，请注意内容时效性`,
+    freshness: (date: string) =>
+      `本文最后更新于 ${date}，技术迭代较快，请注意内容时效性`,
   },
 
   /** 作者署名区块（Phase 6.3.3） */
@@ -315,7 +332,7 @@ export const zhCN = {
 
   /** 精选页（Phase 6.3.5） */
   featuredPage: {
-    label: "Featured",
+    label: "精选",
     title: "精选",
     description: "人工挑选的入门与代表作——从这里开始读。",
     pinnedLabel: "置顶",
@@ -425,6 +442,9 @@ export const enUS = {
     currentSeriesContinue: "Continue reading",
     contentMapLabel: "EXPLORE · Content map",
     timelineLabel: "Latest Publishing",
+    kindArticle: "Article",
+    kindNote: "Note",
+    kindDevlog: "Devlog",
     timelineTitle: "Publishing timeline",
     devlogsSr: "Devlogs",
     devlogsLabel: "Devlogs",
@@ -444,7 +464,8 @@ export const enUS = {
   notesPage: {
     label: "Notes",
     title: "Notes",
-    intro: "Lighter than full articles: pitfalls, command lookups, and quick knowledge.",
+    intro:
+      "Lighter than full articles: pitfalls, command lookups, and quick knowledge.",
     description: "Lightweight notes: pitfalls, commands, and quick references.",
     pinnedAria: "Pinned",
   },
@@ -459,7 +480,8 @@ export const enUS = {
   seriesPage: {
     label: "Series",
     title: "Series",
-    intro: "Read like a book — each series walks through one topic step by step.",
+    intro:
+      "Read like a book — each series walks through one topic step by step.",
     description: "Structured series and tutorials, read chapter by chapter.",
     seriesProgressAria: (title: string, published: number, total: number) =>
       `${title}: ${published} / ${total} chapters published`,
@@ -547,17 +569,30 @@ export const enUS = {
   aboutPage: {
     label: "About",
     title: "About",
-    description: "About DigitalScope Blog: writing directions, cadence, and contact.",
+    description:
+      "About DigitalScope Blog: writing directions, cadence, and contact.",
     paragraphs: [
       "Notes on building, learning, and shipping software — full troubleshooting walkthroughs, reproducible configurations, structured series, and devlogs.",
       "Content is organized into Series, browsable by Topic, or searchable with ⌘K. Everything is self-hosted within the DigitalScopeLab ecosystem — writing with long-term ownership. English articles are on the way; the full library is currently published in Chinese.",
     ],
     directionTitle: "Writing directions",
     directions: [
-      { label: "Server & Ops", desc: "Complete practice of building and maintaining self-hosted services — Nginx, HTTPS, process management, and monitoring." },
-      { label: "Frontend & Rendering", desc: "Rendering pipelines, performance, and reading-experience engineering: Shiki, Mermaid, SSG, and design systems." },
-      { label: "AI Engineering", desc: "LLM applications that actually work in personal projects: evaluation, cost, and reliability." },
-      { label: "Devlogs", desc: "First-hand build records of Diagram and other products — the decision process matters more than the conclusion." },
+      {
+        label: "Server & Ops",
+        desc: "Complete practice of building and maintaining self-hosted services — Nginx, HTTPS, process management, and monitoring.",
+      },
+      {
+        label: "Frontend & Rendering",
+        desc: "Rendering pipelines, performance, and reading-experience engineering: Shiki, Mermaid, SSG, and design systems.",
+      },
+      {
+        label: "AI Engineering",
+        desc: "LLM applications that actually work in personal projects: evaluation, cost, and reliability.",
+      },
+      {
+        label: "Devlogs",
+        desc: "First-hand build records of Diagram and other products — the decision process matters more than the conclusion.",
+      },
     ],
     cadenceTitle: "How it updates",
     cadence: [
@@ -566,7 +601,8 @@ export const enUS = {
       "RSS is the fastest way to subscribe; the homepage and archive are always there to look back.",
     ],
     contactTitle: "Contact",
-    contactPending: "Until the mailbox goes live, GitHub is the most reliable channel — corrections are welcome as issues.",
+    contactPending:
+      "Until the mailbox goes live, GitHub is the most reliable channel — corrections are welcome as issues.",
   },
 
   searchPage: {
@@ -638,7 +674,8 @@ export const enUS = {
     readingSizeS: "Small",
     readingSizeM: "Medium",
     readingSizeL: "Large",
-    freshness: (date: string) => `Last updated ${date} — technology moves fast, check for currency`,
+    freshness: (date: string) =>
+      `Last updated ${date} — technology moves fast, check for currency`,
   },
 
   authorCard: {
@@ -649,7 +686,8 @@ export const enUS = {
   featuredPage: {
     label: "Featured",
     title: "Featured",
-    description: "Hand-picked starting points and standouts — start reading here.",
+    description:
+      "Hand-picked starting points and standouts — start reading here.",
     pinnedLabel: "Pinned",
     featuredLabel: "Editor's picks",
     viewAllArticles: "Browse all articles →",
@@ -670,7 +708,8 @@ export const enUS = {
   },
 
   notFound: {
-    description: "Nothing at these coordinates — it may have moved, or never existed.",
+    description:
+      "Nothing at these coordinates — it may have moved, or never existed.",
     searchPlaceholder: "Search posts…",
     searchAria: "Search posts",
     searchButton: "Search",
