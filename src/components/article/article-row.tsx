@@ -13,15 +13,20 @@ interface ArticleRowProps {
 }
 
 /** 高密度文章列表行：首页 Latest / 列表页 / 搜索结果共用（UI_SPECIFICATION §10） */
-export function ArticleRow({ post, locale = "zh-CN", className }: ArticleRowProps) {
+export function ArticleRow({
+  post,
+  locale = "zh-CN",
+  className,
+}: ArticleRowProps) {
   return (
     <Link
       href={localePath(locale, postHref(post))}
       className={cn(
+        "article-row motion-in",
         "-mx-4 block rounded-md px-4 py-5",
         "transition-colors duration-(--duration-fast) hover:bg-accent-subtle",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-        className
+        className,
       )}
     >
       <div className="flex items-baseline justify-between gap-4">

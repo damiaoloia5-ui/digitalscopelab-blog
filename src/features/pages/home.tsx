@@ -87,12 +87,21 @@ export async function HomeView({ locale }: { locale: Locale }) {
   return (
     <div className="pb-24">
       {/* § Compact Hero —— 只占 30vh 以内，直接滚到内容 */}
-      <section className="container-page pt-16 pb-14 md:pt-20 md:pb-16">
-        <p className="meta-mono flex items-center gap-2 uppercase">
+      <section className="container-page relative pt-16 pb-14 md:pt-20 md:pb-16">
+        {/* MOTION-01 常驻环境光晕：accent 柔光团 15s 漂浮（reduced-motion 降级） */}
+        <div
+          aria-hidden
+          className="motion-drift pointer-events-none absolute -top-8 right-[8%] -z-10 h-56 w-56 rounded-full opacity-70 blur-2xl"
+          style={{
+            background:
+              "radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 68%)",
+          }}
+        />
+        <p className="meta-mono motion-load-up flex items-center gap-2 uppercase">
           <Crosshair />
           {dict.site.name}
         </p>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight text-balance md:text-5xl">
+        <h1 className="motion-load mt-4 text-4xl font-bold tracking-tight text-balance md:text-5xl">
           {dict.home.heroTitle}
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-text-secondary">

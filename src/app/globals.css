@@ -100,10 +100,11 @@
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
   /* 字体栈（CJK 走系统栈，见 DESIGN_SYSTEM §3） */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "PingFang SC",
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Consolas,
-    monospace;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, "SF Mono", Consolas, monospace;
 }
 
 .dark {
@@ -363,7 +364,11 @@
       color: var(--accent);
       text-decoration: underline;
       text-underline-offset: 3px;
-      text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+      text-decoration-color: color-mix(
+        in oklch,
+        var(--accent) 40%,
+        transparent
+      );
       transition: color var(--duration-fast) var(--ease-out);
 
       &:hover {
@@ -494,7 +499,8 @@
         font-size: 0.65rem;
         color: var(--muted-foreground);
         cursor: pointer;
-        transition: color var(--duration-fast) var(--ease-out),
+        transition:
+          color var(--duration-fast) var(--ease-out),
           border-color var(--duration-fast) var(--ease-out);
 
         &:hover {
@@ -837,4 +843,159 @@ a.toc-link {
 
 :root[data-reading-size="l"] .prose-article {
   font-size: 1.1875rem;
+}
+
+/* ---------------------------------- MOTION-01（人工查验 #8） ----------------------------------
+ * 博客动效补全：入场多元化 + 常驻微动。纯 CSS（SSG 零 JS 成本）：
+ * - 列表行/文内块：scroll-driven 入场（animation-timeline: view()，渐进增强——
+ *   不支持的浏览器直接静态呈现，无布局兜底负担）；
+ * - 交替方向变体：.motion-in[data-motion]（left/right/up/scale/blur）；
+ * - 常驻：.motion-breathe 状态点呼吸、.motion-drift 环境光晕漂浮。
+ * prefers-reduced-motion 由顶部全局守卫降级（0.01ms + iteration 1）。
+ */
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-focus-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes motion-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@keyframes motion-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, -16px, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(-14px, 12px, 0) scale(0.96);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  /* 滚动入场：元素进入视口 0%-36% 区间播放一次（both 钉住终态） */
+  .motion-in {
+    animation: motion-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 36%;
+  }
+  .motion-in[data-motion="left"] {
+    animation-name: motion-slide-left;
+  }
+  .motion-in[data-motion="right"] {
+    animation-name: motion-slide-right;
+  }
+  .motion-in[data-motion="scale"] {
+    animation-name: motion-scale-in;
+  }
+  .motion-in[data-motion="blur"] {
+    animation-name: motion-focus-in;
+  }
+}
+
+/* 常驻微动（不依赖 scroll timeline，任何浏览器可用） */
+.motion-breathe {
+  animation: motion-breathe 2.8s ease-out infinite;
+}
+
+.motion-drift {
+  animation: motion-drift 15s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* 列表容器：子项三向交替入场（奇偶滚动节奏差异化，免逐项传参） */
+@supports (animation-timeline: view()) {
+  .motion-list > * {
+    animation: motion-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 36%;
+  }
+  .motion-list > *:nth-child(3n + 2) {
+    animation-name: motion-slide-left;
+  }
+  .motion-list > *:nth-child(3n) {
+    animation-name: motion-slide-right;
+  }
+}
+
+/* 首屏载入动画（无滚动时间轴：文章标题块聚焦入场，SSG 首帧即播） */
+.motion-load {
+  animation: motion-focus-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.motion-load-up {
+  animation: motion-rise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ArticleRow 通用行：三向交替滚动入场（全站列表生效，MOTION-01） */
+@supports (animation-timeline: view()) {
+  .article-row {
+    animation: motion-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 36%;
+  }
+  .article-row:nth-of-type(3n + 2) {
+    animation-name: motion-slide-left;
+  }
+  .article-row:nth-of-type(3n) {
+    animation-name: motion-slide-right;
+  }
 }

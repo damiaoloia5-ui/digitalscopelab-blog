@@ -10,11 +10,7 @@ import { SectionLabel } from "@/components/common/section-label";
 import { siteConfig } from "@/lib/config";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { localePath } from "@/lib/i18n/routing";
-import {
-  breadcrumbJsonLd,
-  jsonLdScript,
-  postJsonLd,
-} from "@/lib/seo/json-ld";
+import { breadcrumbJsonLd, jsonLdScript, postJsonLd } from "@/lib/seo/json-ld";
 import { postHref, type PostDetail } from "@/types/content";
 
 /** 时效提示阈值（月）：距最后更新超过该值时展示核验提醒（Phase 6.3.8） */
@@ -22,7 +18,8 @@ const FRESHNESS_THRESHOLD_MONTHS = 12;
 
 function isPossiblyStale(latestDate: string): boolean {
   const months =
-    (Date.now() - new Date(latestDate).getTime()) / (1000 * 60 * 60 * 24 * 30.4);
+    (Date.now() - new Date(latestDate).getTime()) /
+    (1000 * 60 * 60 * 24 * 30.4);
   return months > FRESHNESS_THRESHOLD_MONTHS;
 }
 
@@ -70,7 +67,9 @@ export function PostView({
       <ReadingProgress />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(postJsonLd(post, canonical, locale))}
+        dangerouslySetInnerHTML={jsonLdScript(
+          postJsonLd(post, canonical, locale),
+        )}
       />
       <script
         type="application/ld+json"
@@ -97,10 +96,10 @@ export function PostView({
             ))}
           </nav>
 
-          <h1 className="mt-4 text-3xl leading-tight font-bold tracking-tight text-balance">
+          <h1 className="motion-load mt-4 text-3xl leading-tight font-bold tracking-tight text-balance">
             {post.title}
           </h1>
-          <p className="mt-3 text-lg leading-relaxed text-text-secondary">
+          <p className="motion-load-up mt-3 text-lg leading-relaxed text-text-secondary">
             {post.description}
           </p>
 
@@ -237,7 +236,10 @@ export function PostView({
                       return (
                         <li key={chapter.slug}>
                           <Link
-                            href={localePath(locale, `/articles/${chapter.slug}`)}
+                            href={localePath(
+                              locale,
+                              `/articles/${chapter.slug}`,
+                            )}
                             className="-mx-3 flex items-baseline gap-3 rounded-xs px-3 py-2.5 transition-colors hover:bg-accent-subtle"
                           >
                             <span className="meta-mono w-6 shrink-0 !text-muted-foreground">
@@ -245,7 +247,9 @@ export function PostView({
                             </span>
                             <span
                               className={`min-w-0 flex-1 text-sm ${
-                                current ? "font-semibold !text-accent" : "font-medium"
+                                current
+                                  ? "font-semibold !text-accent"
+                                  : "font-medium"
                               }`}
                             >
                               {chapter.title}
@@ -264,7 +268,10 @@ export function PostView({
                 <div className="meta-mono mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   {post.series.prev ? (
                     <Link
-                      href={localePath(locale, `/articles/${post.series.prev.slug}`)}
+                      href={localePath(
+                        locale,
+                        `/articles/${post.series.prev.slug}`,
+                      )}
                       className="inline-flex items-center gap-1.5 hover:!text-foreground"
                     >
                       <ArrowLeft className="size-3" /> {post.series.prev.title}
@@ -274,7 +281,10 @@ export function PostView({
                   )}
                   {post.series.next ? (
                     <Link
-                      href={localePath(locale, `/articles/${post.series.next.slug}`)}
+                      href={localePath(
+                        locale,
+                        `/articles/${post.series.next.slug}`,
+                      )}
                       className="inline-flex items-center gap-1.5 hover:!text-foreground"
                     >
                       {post.series.next.title} <ArrowRight className="size-3" />
@@ -293,26 +303,36 @@ export function PostView({
               <div className="grid gap-3 border-t pt-4 sm:grid-cols-2">
                 {post.prev ? (
                   <Link
-                    href={localePath(locale, postHref({ slug: post.prev.slug, kind: post.kind }))}
+                    href={localePath(
+                      locale,
+                      postHref({ slug: post.prev.slug, kind: post.kind }),
+                    )}
                     className="group -mx-2 rounded-xs px-2 py-1.5 transition-colors hover:bg-accent-subtle"
                   >
                     <p className="meta-mono flex items-center gap-1.5">
                       <ArrowLeft className="size-3" /> {dict.post.prev}
                     </p>
-                    <p className="mt-1 text-sm font-medium">{post.prev.title}</p>
+                    <p className="mt-1 text-sm font-medium">
+                      {post.prev.title}
+                    </p>
                   </Link>
                 ) : (
                   <span />
                 )}
                 {post.next && (
                   <Link
-                    href={localePath(locale, postHref({ slug: post.next.slug, kind: post.kind }))}
+                    href={localePath(
+                      locale,
+                      postHref({ slug: post.next.slug, kind: post.kind }),
+                    )}
                     className="group -mx-2 rounded-xs px-2 py-1.5 text-right transition-colors hover:bg-accent-subtle"
                   >
                     <p className="meta-mono flex items-center justify-end gap-1.5">
                       {dict.post.next} <ArrowRight className="size-3" />
                     </p>
-                    <p className="mt-1 text-sm font-medium">{post.next.title}</p>
+                    <p className="mt-1 text-sm font-medium">
+                      {post.next.title}
+                    </p>
                   </Link>
                 )}
               </div>
@@ -365,7 +385,8 @@ export function PostView({
                   {post.series.title}
                 </Link>
                 <p className="meta-mono mt-0.5 !text-accent">
-                  {String(post.series.order).padStart(2, "0")} / {String(post.series.total).padStart(2, "0")}
+                  {String(post.series.order).padStart(2, "0")} /{" "}
+                  {String(post.series.total).padStart(2, "0")}
                 </p>
               </div>
             )}
