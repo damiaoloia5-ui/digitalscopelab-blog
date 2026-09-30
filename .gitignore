@@ -48,3 +48,6 @@ next-env.d.ts
 
 # mimosa security-scan hook state
 .mimosa/
+
+# 本仓为 npm 管理（package-lock.json）；误跑 pnpm 生成的锁文件不入库
+pnpm-lock.yaml
