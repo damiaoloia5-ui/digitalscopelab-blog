@@ -20,8 +20,11 @@ if (process.env.DATABASE_URL === undefined) {
   try {
     const raw = await fs.readFile(".env", "utf8");
     for (const line of raw.split("\n")) {
-      const match = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*"?([^"\r\n]*)"?\s*$/.exec(line);
-      if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2];
+      const match = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*"?([^"\r\n]*)"?\s*$/.exec(
+        line,
+      );
+      if (match && process.env[match[1]] === undefined)
+        process.env[match[1]] = match[2];
     }
   } catch {
     // 无 .env 时依赖已注入的环境变量
@@ -29,7 +32,9 @@ if (process.env.DATABASE_URL === undefined) {
 }
 
 if (process.env.DATABASE_URL === undefined) {
-  console.error("✗ 缺少 DATABASE_URL（MySQL dsl_blog）；请配置 .env 或环境变量");
+  console.error(
+    "✗ 缺少 DATABASE_URL（MySQL dsl_blog）；请配置 .env 或环境变量",
+  );
   process.exit(1);
 }
 
@@ -59,20 +64,32 @@ const UNQUOTED_HASH_TITLE = /^title:[ \t]+(?!"|')[^\n]*#/m;
 
 function validatePostFrontmatter(raw, title, kind) {
   if (UNQUOTED_HASH_TITLE.test(raw)) {
-    throw new Error(`title 行未加引号且含 "#"——YAML 会把 # 后内容当注释丢弃，请写成 title: "完整标题"`);
+    throw new Error(
+      `title 行未加引号且含 "#"——YAML 会把 # 后内容当注释丢弃，请写成 title: "完整标题"`,
+    );
   }
   const trimmed = String(title ?? "").trim();
   if (trimmed.length === 0) throw new Error("frontmatter title 为空");
-  if (trimmed.length < 4) throw new Error(`frontmatter title 过短（"${trimmed}"，<4 字符）——疑似解析异常`);
+  if (trimmed.length < 4)
+    throw new Error(
+      `frontmatter title 过短（"${trimmed}"，<4 字符）——疑似解析异常`,
+    );
   if (trimmed.toLowerCase() === String(kind ?? "").toLowerCase()) {
-    throw new Error(`frontmatter title 等于 kind 名 "${trimmed}"——疑似未加引号的 # 触发 YAML 注释截断`);
+    throw new Error(
+      `frontmatter title 等于 kind 名 "${trimmed}"——疑似未加引号的 # 触发 YAML 注释截断`,
+    );
   }
 }
 
 async function readFrontmatter(dir, filename) {
   const raw = await fs.readFile(path.join(dir, filename), "utf8");
   const { data, content } = matter(raw);
-  return { fm: data, content, raw, slug: String(data.slug ?? filename.replace(/\.md$/, "")) };
+  return {
+    fm: data,
+    content,
+    raw,
+    slug: String(data.slug ?? filename.replace(/\.md$/, "")),
+  };
 }
 
 async function importSeries() {
@@ -82,8 +99,17 @@ async function importSeries() {
     const { fm, slug } = await readFrontmatter(dir, file);
     await prisma.series.upsert({
       where: { slug },
-      create: { slug, title: String(fm.title ?? slug), description: String(fm.description ?? ""), total: Number(fm.total ?? 0) },
-      update: { title: String(fm.title ?? slug), description: String(fm.description ?? ""), total: Number(fm.total ?? 0) },
+      create: {
+        slug,
+        title: String(fm.title ?? slug),
+        description: String(fm.description ?? ""),
+        total: Number(fm.total ?? 0),
+      },
+      update: {
+        title: String(fm.title ?? slug),
+        description: String(fm.description ?? ""),
+        total: Number(fm.total ?? 0),
+      },
     });
     count += 1;
   }
@@ -95,7 +121,9 @@ async function importProjects() {
   let count = 0;
   for (const file of (await fs.readdir(dir)).filter((f) => f.endsWith(".md"))) {
     const { fm, slug } = await readFrontmatter(dir, file);
-    const status = ["ACTIVE", "PAUSED", "COMPLETED"].includes(String(fm.status)) ? fm.status : "ACTIVE";
+    const status = ["ACTIVE", "PAUSED", "COMPLETED"].includes(String(fm.status))
+      ? fm.status
+      : "ACTIVE";
     const data = {
       name: String(fm.name ?? slug),
       tagline: String(fm.tagline ?? ""),
@@ -104,7 +132,11 @@ async function importProjects() {
       status,
       startedAt: fm.startedAt ? new Date(toDateStr(fm.startedAt)) : null,
     };
-    await prisma.project.upsert({ where: { slug }, create: { slug, ...data }, update: data });
+    await prisma.project.upsert({
+      where: { slug },
+      create: { slug, ...data },
+      update: data,
+    });
     count += 1;
   }
   return count;
@@ -131,7 +163,9 @@ async function importPosts() {
         update: {},
       });
 
-      const tagNames = (Array.isArray(fm.tags) ? fm.tags : []).map(String).filter((t) => t.trim().length > 0);
+      const tagNames = (Array.isArray(fm.tags) ? fm.tags : [])
+        .map(String)
+        .filter((t) => t.trim().length > 0);
       const tagCreates = [];
       for (const [index, name] of tagNames.entries()) {
         const tagSlug = slugify(name);
@@ -146,20 +180,30 @@ async function importPosts() {
       let seriesCreate;
       if (fm.series) {
         const seriesSlug = String(fm.series);
-        const series = await prisma.series.findUnique({ where: { slug: seriesSlug } });
+        const series = await prisma.series.findUnique({
+          where: { slug: seriesSlug },
+        });
         if (series === null) throw new Error(`系列不存在：${seriesSlug}`);
-        seriesCreate = { seriesId: series.id, order: Number(fm.seriesOrder ?? 999) };
+        seriesCreate = {
+          seriesId: series.id,
+          order: Number(fm.seriesOrder ?? 999),
+        };
       }
 
       let projectConnect;
       if (fm.project) {
-        const project = await prisma.project.findUnique({ where: { slug: String(fm.project) } });
+        const project = await prisma.project.findUnique({
+          where: { slug: String(fm.project) },
+        });
         if (project === null) throw new Error(`项目不存在：${fm.project}`);
         projectConnect = project.id;
       }
 
       const publishedAt = new Date(toDateStr(fm.date));
-      const editAt = fm.updatedDate ?? fm.updated ? new Date(toDateStr(fm.updatedDate ?? fm.updated)) : null;
+      const editAt =
+        (fm.updatedDate ?? fm.updated)
+          ? new Date(toDateStr(fm.updatedDate ?? fm.updated))
+          : null;
       const base = {
         title: String(fm.title ?? slug),
         description: String(fm.description ?? ""),
@@ -172,29 +216,44 @@ async function importPosts() {
         milestone: fm.milestone ? String(fm.milestone) : null,
         releaseUrl: fm.releaseUrl ? String(fm.releaseUrl) : null,
         category: { connect: { id: category.id } },
-        ...(projectConnect !== undefined ? { project: { connect: { id: projectConnect } } } : {}),
+        ...(projectConnect !== undefined
+          ? { project: { connect: { id: projectConnect } } }
+          : {}),
         ...(editAt !== null ? { editAt } : {}),
       };
       // create 分支不接受 deleteMany（无既有关系可删），update 分支需要先清空再重建
       const relations = {
         tags: tagCreates.length > 0 ? { create: tagCreates } : undefined,
-        ...(seriesCreate !== undefined ? { seriesItems: { create: seriesCreate } } : {}),
+        ...(seriesCreate !== undefined
+          ? { seriesItems: { create: seriesCreate } }
+          : {}),
       };
       const relationsUpdate = {
         tags: { deleteMany: {}, create: tagCreates },
-        seriesItems: seriesCreate !== undefined ? { deleteMany: {}, create: seriesCreate } : { deleteMany: {} },
+        seriesItems:
+          seriesCreate !== undefined
+            ? { deleteMany: {}, create: seriesCreate }
+            : { deleteMany: {} },
       };
 
       await prisma.post.upsert({
         // BLOG-TRANSLATION：slug 唯一性已放宽为 (locale, slug)——复合唯一名 locale_slug
         where: { locale_slug: { locale: "zh-CN", slug } },
-        create: { slug, ...base, ...relations, status: "PUBLISHED", publishedAt },
+        create: {
+          slug,
+          ...base,
+          ...relations,
+          status: "PUBLISHED",
+          publishedAt,
+        },
         // 重复执行：同步内容与元数据，但不改写 status/publishedAt（保护后台操作）
         update: { ...base, ...relationsUpdate },
       });
       imported.push(slug);
     } catch (error) {
-      failed.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+      failed.push(
+        `${file}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
   return { imported, failed };
@@ -211,7 +270,9 @@ async function main() {
     prisma.series.count(),
     prisma.project.count(),
   ]);
-  console.log(`系列 ${series} → DB ${dbSeries}；项目 ${projects} → DB ${dbProjects}；文章 ${imported.length} → DB ${dbPosts}`);
+  console.log(
+    `系列 ${series} → DB ${dbSeries}；项目 ${projects} → DB ${dbProjects}；文章 ${imported.length} → DB ${dbPosts}`,
+  );
   if (failed.length > 0) {
     console.error(`✗ ${failed.length} 篇导入失败：`);
     for (const item of failed) console.error(`  - ${item}`);
