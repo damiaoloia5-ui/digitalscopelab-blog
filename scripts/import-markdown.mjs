@@ -186,7 +186,8 @@ async function importPosts() {
       };
 
       await prisma.post.upsert({
-        where: { slug },
+        // BLOG-TRANSLATION：slug 唯一性已放宽为 (locale, slug)——复合唯一名 locale_slug
+        where: { locale_slug: { locale: "zh-CN", slug } },
         create: { slug, ...base, ...relations, status: "PUBLISHED", publishedAt },
         // 重复执行：同步内容与元数据，但不改写 status/publishedAt（保护后台操作）
         update: { ...base, ...relationsUpdate },
