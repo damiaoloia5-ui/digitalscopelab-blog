@@ -42,8 +42,12 @@ model Post {
   kind           PostKind   @default(ARTICLE)
   /// 内容语言（zh-CN / en-US；中文优先，公开端默认读取 zh-CN）
   locale         String     @default("zh-CN")
+  /// 双语形态链接（BLOG-TRANSLATION）：同一篇文章的 zh/en 两个 Post 共享同一组 id；
+  /// null = 尚无对侧译稿。公开端语言互跳按「同 slug + 双侧存在」约定，组 id 是写侧权威链接。
+  translationGroupId String?
   title          String
-  slug           String     @unique
+  /// slug 在 locale 内唯一（同一篇文章双语形态共享同一 slug——语言互跳即同 slug 对照）
+  slug           String
   description    String?    @db.Text
   content        String     @db.LongText // Markdown 源文
   contentHtml    String?    @db.LongText // 渲染缓存（ADR-3，可重建）
@@ -78,9 +82,11 @@ model Post {
   revisions      Revision[]
   oldSlugs       OldSlug[]
 
+  @@unique([locale, slug])
   @@index([locale, status, publishedAt(sort: Desc)])
   @@index([kind, status])
   @@index([categoryId])
+  @@index([translationGroupId])
 }
 
 model Series {
