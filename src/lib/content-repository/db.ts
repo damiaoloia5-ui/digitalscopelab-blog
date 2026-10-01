@@ -1,6 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 
-import { renderMarkdown } from "@/lib/content/markdown";
+import { calculateReadingMinutes } from "@/lib/content/markdown";
 import type { Locale } from "@/lib/i18n/dictionaries";
 import type { PostKind, PostSummary } from "@/types/content";
 
@@ -14,7 +14,11 @@ import type { ContentRepository } from "./types";
  * - 公开端按 locale + status=PUBLISHED 过滤（默认 zh-CN，中文优先受众，D12；
  *   Phase 8B 起 getContentRepository(locale) 按语言分库，en-US 读 locale=en-US）；
  * - 派生逻辑与 Fixtures 共用 store.ts，保证两种来源输出一致；
- * - 内容更新随构建传播（发布 → 重建由部署管线触发）。
+ * - 内容更新随构建传播（发布 → 重建由部署管线触发）；
+ * - 性能（服务器内存优化轮）：列表统计只用 calculateReadingMinutes 正则
+ *   估算（与 renderMarkdown 内部同一函数，数字逐位一致），不再对每篇文章
+ *   跑完整 remark/Shiki 渲染管线——启动从 O(N×全管线) 降到 O(N×正则)，
+ *   正文 HTML 由详情页按需渲染（store.buildPostDetail）。
  */
 
 const prisma = new PrismaClient();
@@ -47,7 +51,9 @@ async function loadStore(locale: Locale): Promise<ContentStore> {
           orderBy: { order: "asc" },
           include: { tag: { select: { name: true, slug: true } } },
         },
-        seriesItems: { select: { order: true, series: { select: { slug: true } } } },
+        seriesItems: {
+          select: { order: true, series: { select: { slug: true } } },
+        },
         project: { select: { slug: true } },
       },
     }),
@@ -56,7 +62,7 @@ async function loadStore(locale: Locale): Promise<ContentStore> {
   ]);
 
   for (const post of posts) {
-    const rendered = await renderMarkdown(post.content);
+    const stats = calculateReadingMinutes(post.content);
     const seriesEntry = post.seriesItems[0];
 
     const summary: PostSummary = {
@@ -69,8 +75,8 @@ async function loadStore(locale: Locale): Promise<ContentStore> {
         post.editAt !== null
           ? post.editAt.toISOString().slice(0, 10)
           : undefined,
-      readingMinutes: rendered.readingMinutes,
-      wordCount: rendered.wordCount,
+      readingMinutes: stats.minutes,
+      wordCount: stats.wordCount,
       category: post.category ?? { name: "Notes", slug: slugify("Notes") },
       tags: post.tags.map((entry) => entry.tag),
       featured: post.featured,
@@ -94,7 +100,9 @@ async function loadStore(locale: Locale): Promise<ContentStore> {
     posts.flatMap((p) => p.seriesItems.map((si) => si.series.slug)),
   );
   const projectSlugsInLocale = new Set(
-    posts.map((p) => p.project?.slug).filter((s): s is string => s !== undefined),
+    posts
+      .map((p) => p.project?.slug)
+      .filter((s): s is string => s !== undefined),
   );
 
   for (const s of seriesRows) {
@@ -132,7 +140,9 @@ function getStore(locale: Locale): Promise<ContentStore> {
   return storePromise;
 }
 
-export function createDbRepository(locale: Locale = "zh-CN"): ContentRepository {
+export function createDbRepository(
+  locale: Locale = "zh-CN",
+): ContentRepository {
   return createStoreRepository(() => getStore(locale));
 }
 

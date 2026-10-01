@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
-import { renderMarkdown } from "@/lib/content/markdown";
+import { calculateReadingMinutes } from "@/lib/content/markdown";
 import { validatePostFrontmatter } from "@/lib/content/frontmatter";
 import type { Locale } from "@/lib/i18n/dictionaries";
 import type { PostKind, PostSummary, ProjectSummary } from "@/types/content";
@@ -59,23 +59,21 @@ async function loadStore(): Promise<ContentStore> {
     const { data, content } = matter(raw);
     const fm = data as Record<string, unknown>;
 
-    const kind = (["article", "note", "devlog"].includes(String(fm.kind))
-      ? fm.kind
-      : "article") as PostKind;
+    const kind = (
+      ["article", "note", "devlog"].includes(String(fm.kind))
+        ? fm.kind
+        : "article"
+    ) as PostKind;
 
     // Phase 6.3.1 / P0-1：坏标题在加载期拒绝（YAML # 截断 / 空 / 过短 / 等于 kind）
-    validatePostFrontmatter(
-      raw,
-      String(fm.title ?? ""),
-      kind,
-      `posts/${file}`,
-    );
+    validatePostFrontmatter(raw, String(fm.title ?? ""), kind, `posts/${file}`);
 
     const categoryName = String(fm.category ?? "Notes");
     const tags = Array.isArray(fm.tags) ? fm.tags.map(String) : [];
 
-    // 渲染与派生数据
-    const rendered = await renderMarkdown(content);
+    // 列表统计：正则估算（与 renderMarkdown 内部同函数，数字一致）——
+    // 服务器内存优化轮：不在加载期跑完整渲染管线，正文按需渲染
+    const stats = calculateReadingMinutes(content);
 
     const summary: PostSummary = {
       slug: String(fm.slug ?? file.replace(/\.md$/, "")),
@@ -84,8 +82,8 @@ async function loadStore(): Promise<ContentStore> {
       kind,
       date: toDateStr(fm.date),
       updatedDate: resolveUpdatedDate(fm),
-      readingMinutes: rendered.readingMinutes,
-      wordCount: rendered.wordCount,
+      readingMinutes: stats.minutes,
+      wordCount: stats.wordCount,
       category: { name: categoryName, slug: slugify(categoryName) },
       tags: tags.map((t) => ({ name: t, slug: slugify(t) })),
       featured: Boolean(fm.featured),
@@ -104,7 +102,9 @@ async function loadStore(): Promise<ContentStore> {
   const seriesDir = path.join(CONTENT_DIR, "series");
   for (const file of await fs.readdir(seriesDir)) {
     if (!file.endsWith(".md")) continue;
-    const { data } = matter(await fs.readFile(path.join(seriesDir, file), "utf8"));
+    const { data } = matter(
+      await fs.readFile(path.join(seriesDir, file), "utf8"),
+    );
     const fm = data as Record<string, unknown>;
     store.series.push({
       slug: String(fm.slug ?? file.replace(/\.md$/, "")),
@@ -117,7 +117,9 @@ async function loadStore(): Promise<ContentStore> {
   const projectsDir = path.join(CONTENT_DIR, "projects");
   for (const file of await fs.readdir(projectsDir)) {
     if (!file.endsWith(".md")) continue;
-    const { data } = matter(await fs.readFile(path.join(projectsDir, file), "utf8"));
+    const { data } = matter(
+      await fs.readFile(path.join(projectsDir, file), "utf8"),
+    );
     const fm = data as Record<string, unknown>;
     store.projects.push({
       slug: String(fm.slug ?? file.replace(/\.md$/, "")),
