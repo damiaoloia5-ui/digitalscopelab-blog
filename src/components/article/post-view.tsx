@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Languages } from "lucide-react";
 import Link from "next/link";
 import { ArticleBody } from "@/components/article/article-body";
 import { AuthorCard } from "@/components/article/author-card";
+import { CommentSection } from "@/components/article/comment-section";
 import { ReadingProgress } from "@/components/article/reading-progress";
 import { ReadingToolbar } from "@/components/article/reading-toolbar";
 import { TocCollapsible, TocList } from "@/components/article/toc";
@@ -369,6 +370,11 @@ export function PostView({
           {/* 作者署名（Phase 6.3.3）：文末身份区块，与 Person JSON-LD 同源 */}
           <div className="not-prose mt-8">
             <AuthorCard locale={locale} dict={dict} />
+          </div>
+
+          {/* 评论区（BLOG-INTERACTIVITY）：两级嵌套+审核制 */}
+          <div className="not-prose mt-8">
+            <CommentSection slug={post.slug} initialComments={[]} />
           </div>
         </article>
 

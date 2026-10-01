@@ -48,6 +48,14 @@ export function SiteFooter({ locale }: SiteFooterProps) {
                 {dict.nav.about}
               </Link>
             </li>
+            <li>
+              <Link
+                href={localePath(locale, "/guestbook")}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {locale === "zh-CN" ? "留言板" : "Guestbook"}
+              </Link>
+            </li>
           </ul>
         </nav>
 
