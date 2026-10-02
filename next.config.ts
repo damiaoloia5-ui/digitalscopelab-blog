@@ -14,6 +14,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // 生产 standalone 产物（deploy.sh / docs/DEPLOYMENT.md §2 的部署契约：
+  // rsync .next/standalone → 服务器 symlink 切换；1G 生产机不执行 npm install）
+  output: "standalone",
   async headers() {
     return [
       {
