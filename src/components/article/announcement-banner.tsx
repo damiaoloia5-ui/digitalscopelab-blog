@@ -16,7 +16,7 @@ interface Announcement {
   endsAt: string | null;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+const API_BASE = "/api/blog-proxy";
 const DISMISS_KEY = "dsl-blog-announcement-dismissed";
 
 export function AnnouncementBanner() {
@@ -27,7 +27,7 @@ export function AnnouncementBanner() {
     const dismissedIds: string[] = JSON.parse(
       localStorage.getItem(DISMISS_KEY) ?? "[]",
     );
-    fetch(`${API_BASE}/blog/announcements/active`)
+    fetch(`${API_BASE}/announcements`)
       .then((res) => res.json())
       .then((json: { data?: Announcement | null }) => {
         const data = json.data;

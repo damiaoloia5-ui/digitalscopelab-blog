@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AnnouncementBanner } from "@/components/article/announcement-banner";
 import { CommandPalette } from "@/components/common/command-palette";
+import { PlatformNoticeBar } from "@/components/layout/platform-notice-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
@@ -31,6 +32,7 @@ export async function SiteShell({ locale, children }: SiteShellProps) {
       >
         {dict.site.skipToContent}
       </a>
+      <PlatformNoticeBar />
       <SiteHeader locale={locale} switchMap={switchMap} />
       <div className="container-page pt-4">
         <AnnouncementBanner />

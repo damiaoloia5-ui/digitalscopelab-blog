@@ -23,7 +23,7 @@ interface CommentSectionProps {
   initialComments: CommentItem[];
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+const API_BASE = "/api/blog-proxy";
 
 export function CommentSection({ slug, initialComments }: CommentSectionProps) {
   const [comments] = useState<CommentItem[]>(initialComments);
@@ -67,7 +67,7 @@ export function CommentSection({ slug, initialComments }: CommentSectionProps) {
         body.authorEmail = form.authorEmail.trim();
       if (replyTo !== null) body.parentCommentId = replyTo;
 
-      const res = await fetch(`${API_BASE}/blog/posts/${slug}/comments`, {
+      const res = await fetch(`${API_BASE}/posts/${slug}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

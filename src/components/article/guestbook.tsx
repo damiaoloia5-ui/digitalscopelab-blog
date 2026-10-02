@@ -20,7 +20,7 @@ interface GuestbookProps {
   initialTotal: number;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+const API_BASE = "/api/blog-proxy";
 const PAGE_SIZE = 20;
 
 export function Guestbook({ initialEntries, initialTotal }: GuestbookProps) {
@@ -53,7 +53,7 @@ export function Guestbook({ initialEntries, initialTotal }: GuestbookProps) {
       if (form.authorEmail.trim().length > 0)
         body.authorEmail = form.authorEmail.trim();
 
-      const res = await fetch(`${API_BASE}/blog/guestbook`, {
+      const res = await fetch(`${API_BASE}/guestbook`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -78,7 +78,7 @@ export function Guestbook({ initialEntries, initialTotal }: GuestbookProps) {
 
   async function loadMore(): Promise<void> {
     const res = await fetch(
-      `${API_BASE}/blog/guestbook?page=${Math.floor(entries.length / PAGE_SIZE) + 1}&pageSize=${PAGE_SIZE}`,
+      `${API_BASE}/guestbook?page=${Math.floor(entries.length / PAGE_SIZE) + 1}&pageSize=${PAGE_SIZE}`,
     );
     const json = (await res.json()) as { data?: { items?: GuestbookEntry[] } };
     if (json.data?.items !== undefined) {
