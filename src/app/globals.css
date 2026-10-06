@@ -9,10 +9,31 @@
  * DigitalScope Design System (DS-DS)
  * 事实源：docs/DESIGN_SYSTEM.md — 修改令牌须先改文档。
  *
+ * Phase 3 / T3：--dsl- 生态令牌经 @theme inline 桥接（bg-dsl-surface 等可直接消费）。
+ * 产品私有 oklch 暖纸系令牌保持独立——不映射为 dsl 值，保留出版气质。
+ *
  * 命名契约（--accent 的双语义，见 DESIGN_SYSTEM §11）：
  *   原始令牌 --accent / --accent-hover / --accent-subtle = 品牌 Scope Blue 三档
  *   Tailwind 映射：bg-primary → 品牌蓝；bg-accent → 淡色 hover 底（shadcn 组件惯例）
  */
+
+@theme inline {
+  --color-dsl-bg: var(--dsl-bg);
+  --color-dsl-surface: var(--dsl-surface);
+  --color-dsl-surface-alt: var(--dsl-surface-alt);
+  --color-dsl-border: var(--dsl-border);
+  --color-dsl-border-strong: var(--dsl-border-strong);
+  --color-dsl-text: var(--dsl-text);
+  --color-dsl-text-muted: var(--dsl-text-muted);
+  --color-dsl-text-faint: var(--dsl-text-faint);
+  --color-dsl-primary: var(--dsl-primary);
+  --color-dsl-primary-hover: var(--dsl-primary-hover);
+  --color-dsl-primary-soft: var(--dsl-primary-soft);
+  --color-dsl-success: var(--dsl-success);
+  --color-dsl-warning: var(--dsl-warning);
+  --color-dsl-danger: var(--dsl-danger);
+  --color-dsl-info: var(--dsl-info);
+}
 
 :root {
   /* 核心色 · Light（暖纸感） */
