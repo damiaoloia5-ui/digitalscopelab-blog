@@ -1,7 +1,7 @@
 ---
 name: DigitalScope Diagram
 slug: digitalscope-diagram
-tagline: 开源 Web 图表工具：架构图、ER 图、流程图。
+tagline: Web 图表工作台：架构图、ER 图、流程图。
 status: ACTIVE
 repoUrl: https://github.com/digitalscopelab/diagram
 startedAt: 2026-03-01
