@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ecoFooterGroups, ecoFooterLabel } from "@/lib/eco-footer";
 import { mainNav, siteConfig } from "@/lib/config";
 import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
 import { localePath } from "@/lib/i18n/routing";
@@ -14,7 +15,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
 
   return (
     <footer className="no-print border-t">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-[2fr_1fr_1fr] lg:grid-cols-[2fr_1fr_1fr_1.2fr]">
         <div className="max-w-xs">
           <p className="font-semibold">
             DigitalScope{" "}
@@ -82,6 +83,34 @@ export function SiteFooter({ locale }: SiteFooterProps) {
               </a>
             </li>
           </ul>
+        </nav>
+
+        {/* W1.1/Task B：统一生态 Footer（契约镜像；SSG 静态生产链接，新标签） */}
+        <nav aria-label={dict.footer.ecosystemNavAria}>
+          <p className="meta-mono uppercase">{dict.footer.ecosystem}</p>
+          <div className="mt-4 space-y-3">
+            {ecoFooterGroups.map((group) => (
+              <div key={group.id}>
+                <p className="text-xs text-muted-foreground/70">
+                  {ecoFooterLabel(group, locale)}
+                </p>
+                <ul className="mt-1 space-y-1.5">
+                  {group.links.map((link) => (
+                    <li key={link.id}>
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {ecoFooterLabel(link, locale)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </nav>
       </div>
 

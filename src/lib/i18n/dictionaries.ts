@@ -45,6 +45,8 @@ export const zhCN = {
   footer: {
     sectionsNavAria: "页脚导航",
     externalNavAria: "外部链接",
+    ecosystemNavAria: "生态导航",
+    ecosystem: "生态",
     sections: "栏目",
     elsewhere: "外部链接",
     rss: "RSS",
@@ -404,6 +406,8 @@ export const enUS = {
   footer: {
     sectionsNavAria: "Footer navigation",
     externalNavAria: "External links",
+    ecosystemNavAria: "Ecosystem navigation",
+    ecosystem: "Ecosystem",
     sections: "Sections",
     elsewhere: "Elsewhere",
     rss: "RSS",
